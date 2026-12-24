@@ -1,6 +1,6 @@
 # Unholy Nightmares
 
-[Описание мода для CurseForge](MOD_DESCRIPTION.md) · [Обновление мода и настройка руд](docs/UNHOLY_NIGHTMARES.md)
+[Обновление мода и настройка руд](docs/UNHOLY_NIGHTMARES.md)
 
 **Minecraft Java 1.21.1 · Fabric · Alpha** &nbsp; | &nbsp; [English](README.en.md)
 
