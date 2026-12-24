@@ -99,9 +99,16 @@ jobs:
           sha256sum --check SHA256SUMS
           flags=()
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "v$VERSION" *.jar *.zip SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes \
-            --title "Unholy Nightmares v$VERSION · Fabric 1.21.1" "${flags[@]}"
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refreshing its verified assets."
+            gh release upload "$tag" *.jar *.zip SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" *.jar *.zip SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes \
+              --title "Unholy Nightmares v$VERSION · Fabric 1.21.1" "${flags[@]}"
+          fi
       - name: Check CurseForge publishing secrets
         id: curseforge_config
         env:
