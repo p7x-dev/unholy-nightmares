@@ -114,6 +114,8 @@ jobs:
         env:
           PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
+          RESOURCE_PACK_ID: ${{ secrets.CURSEFORGE_RESOURCE_PACK_PROJECT_ID }}
+          SHADER_PACK_ID: ${{ secrets.CURSEFORGE_SHADERPACK_PROJECT_ID }}
         run: |
           missing=()
           [[ -n "$PROJECT_ID" ]] || missing+=(CURSEFORGE_PROJECT_ID)
@@ -123,6 +125,18 @@ jobs:
             exit 1
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
+          if [[ -n "$RESOURCE_PACK_ID" ]]; then
+            echo "resource_pack_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "resource_pack_enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Resource pack upload skipped; configure CURSEFORGE_RESOURCE_PACK_PROJECT_ID."
+          fi
+          if [[ -n "$SHADER_PACK_ID" ]]; then
+            echo "shader_pack_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "shader_pack_enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Shader pack upload skipped; configure CURSEFORGE_SHADERPACK_PROJECT_ID."
+          fi
       - name: Publish Fabric JAR to CurseForge
         if: steps.curseforge_config.outputs.enabled == 'true'
         uses: Kira-NT/mc-publish@v3
@@ -136,3 +150,25 @@ jobs:
           loaders: fabric
           game-versions: 1.21.1
           java: 21
+      - name: Publish resource pack to CurseForge
+        if: steps.curseforge_config.outputs.resource_pack_enabled == 'true'
+        uses: Kira-NT/mc-publish@v3
+        with:
+          files: dist/Unholy-Nightmares-128x.zip
+          curseforge-id: ${{ secrets.CURSEFORGE_RESOURCE_PACK_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
+          name: Unholy Nightmares 128x v${{ needs.verify.outputs.version }}
+          version: ${{ needs.verify.outputs.version }}
+          version-type: alpha
+          game-versions: 1.21.1
+      - name: Publish Lycanitary shader pack to CurseForge
+        if: steps.curseforge_config.outputs.shader_pack_enabled == 'true'
+        uses: Kira-NT/mc-publish@v3
+        with:
+          files: dist/Unholy-Nightmares-Lycanitary.zip
+          curseforge-id: ${{ secrets.CURSEFORGE_SHADERPACK_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
+          name: Lycanitary Shader v${{ needs.verify.outputs.version }}
+          version: ${{ needs.verify.outputs.version }}
+          version-type: alpha
+          game-versions: 1.21.1
