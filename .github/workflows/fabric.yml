@@ -106,21 +106,23 @@ jobs:
         id: curseforge_config
         env:
           PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
-          API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
         run: |
-          if [[ -n "$PROJECT_ID" && -n "$API_TOKEN" ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "CurseForge upload skipped: project ID or API token is not configured."
+          missing=()
+          [[ -n "$PROJECT_ID" ]] || missing+=(CURSEFORGE_PROJECT_ID)
+          [[ -n "$API_TOKEN" ]] || missing+=(CURSEFORGE_API_TOKEN-or-CURSEFORGE_API_KEY)
+          if ((${#missing[@]})); then
+            echo "::error::CurseForge publishing cannot run; configure GitHub Actions secret(s): ${missing[*]}"
+            exit 1
           fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
       - name: Publish Fabric JAR to CurseForge
         if: steps.curseforge_config.outputs.enabled == 'true'
         uses: Kira-NT/mc-publish@v3
         with:
           files: dist/*.jar
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
           name: Unholy Nightmares v${{ needs.verify.outputs.version }} · Fabric 1.21.1
           version: ${{ needs.verify.outputs.version }}
           version-type: alpha

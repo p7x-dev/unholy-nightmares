@@ -1,6 +1,6 @@
 # Unholy Nightmares
 
-[Обновление мода и настройка руд](docs/UNHOLY_NIGHTMARES.md)
+[Обновление мода и настройка руд](docs/UNHOLY_NIGHTMARES.md) · [История изменений](CHANGELOG.md)
 
 **Minecraft Java 1.21.1 · Fabric · Alpha** &nbsp; | &nbsp; [English](README.en.md)
 

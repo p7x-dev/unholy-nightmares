@@ -1,6 +1,6 @@
 # Unholy Nightmares
 
-[CurseForge description (English and Russian)](MOD_DESCRIPTION.md) · [Upgrade and ore configuration guide (Russian)](docs/UNHOLY_NIGHTMARES.md)
+[CurseForge description (English and Russian)](MOD_DESCRIPTION.md) · [Upgrade and ore configuration guide (Russian)](docs/UNHOLY_NIGHTMARES.md) · [Changelog](CHANGELOG.md)
 
 **Minecraft Java 1.21.1 · Fabric · Alpha** &nbsp; | &nbsp; [Русский](README.md)
 
