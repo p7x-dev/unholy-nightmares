@@ -63,13 +63,17 @@ jobs:
         run: |
           mkdir dist
           cp "fabric-loader/build/libs/lycanites-reborn-fabric-$VERSION.jar" dist/
+          java -version
+          python3 resourcepack/build.py "fabric-loader/build/libs/lycanites-reborn-fabric-$VERSION.jar" 128
+          cp resourcepack/Unholy-Nightmares-128x.zip dist/
+          cp shaderpack/Lycanitary.zip dist/Unholy-Nightmares-Lycanitary.zip
           cd dist
           unzip -p *.jar fabric.mod.json | jq -e --arg v "$VERSION" '.version == $v'
-          sha256sum *.jar > SHA256SUMS
+          sha256sum *.jar *.zip > SHA256SUMS
       - uses: actions/upload-artifact@v6
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          name: fabric-release
+          name: unholy-nightmares-release
           path: dist/
           if-no-files-found: error
           retention-days: 3
@@ -84,9 +88,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: fabric-release
+          name: unholy-nightmares-release
           path: dist
-      - name: Tag verified commit and publish Fabric JAR
+      - name: Tag verified commit and publish mod, shader and resource pack
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,6 +99,31 @@ jobs:
           sha256sum --check SHA256SUMS
           flags=()
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "v$VERSION" *.jar SHA256SUMS \
+          gh release create "v$VERSION" *.jar *.zip SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes \
-            --title "Lycanites Reborn v$VERSION · Fabric 1.21.1" "${flags[@]}"
+            --title "Unholy Nightmares v$VERSION · Fabric 1.21.1" "${flags[@]}"
+      - name: Check CurseForge publishing secrets
+        id: curseforge_config
+        env:
+          PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+          API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+        run: |
+          if [[ -n "$PROJECT_ID" && -n "$API_TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "CurseForge upload skipped: project ID or API token is not configured."
+          fi
+      - name: Publish Fabric JAR to CurseForge
+        if: steps.curseforge_config.outputs.enabled == 'true'
+        uses: Kira-NT/mc-publish@v3
+        with:
+          files: dist/*.jar
+          curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          name: Unholy Nightmares v${{ needs.verify.outputs.version }} · Fabric 1.21.1
+          version: ${{ needs.verify.outputs.version }}
+          version-type: alpha
+          loaders: fabric
+          game-versions: 1.21.1
+          java: 21
