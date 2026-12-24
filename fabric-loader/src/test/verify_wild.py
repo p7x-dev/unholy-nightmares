@@ -29,6 +29,11 @@ with ZipFile(jar) as archive:
                 "shaders/nether/final.fsh", "shaders/kraken/final.fsh"} <= shader_files
 
     items = {"summoning_staff", "elemental_staff", "soul_incubator", "acid", "ooze", "poison", "moglava"}
+    items.update({
+        "kraken_scale", "sculk_heart", "void_crown", "ember_core", "kraken_core",
+        "kraken_cutlass", "abyssal_pike", "kraken_harpoon", "abyssal_pearl", "stormglass",
+        "kraken_helmet", "kraken_chestplate", "kraken_leggings", "kraken_boots",
+    })
     for mob, motion in zip(("spriggan", "grue", "silex"), ("hover", "lurk", "swim")):
         items.add(mob + "_spawn_egg")
         model = read(assets + f"models/wild/{mob}_wild.bbmodel")
