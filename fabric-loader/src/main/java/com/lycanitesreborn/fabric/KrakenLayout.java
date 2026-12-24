@@ -25,6 +25,8 @@ final class KrakenLayout {
 
     static Cell cell(int x, int h, int z) {
         int side = Math.abs(x);
+        // The central shortcut is flooded while the surrounding chamber stays dry.
+        if (hollow(x,h,z) && h == 1 && side <= 2 && z >= 10 && z <= 32) return Cell.WATER;
         if (hollow(x,h,z)) {
             if (h <= 0) return Cell.WATER;
             // Pairs of curved supports leave a clear central lane around the altar.
