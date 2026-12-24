@@ -1,14 +1,16 @@
-# Lycanites Reborn
+# Unholy Nightmares
+
+[CurseForge description (English and Russian)](MOD_DESCRIPTION.md) · [Upgrade and ore configuration guide (Russian)](docs/UNHOLY_NIGHTMARES.md)
 
 **Minecraft Java 1.21.1 · Fabric · Alpha** &nbsp; | &nbsp; [Русский](README.md)
 
 [Download](https://github.com/p7x-dev/lycanites-reborn/releases) · [Report a bug](https://github.com/p7x-dev/lycanites-reborn/issues) · [Feature status](PORTING_STATUS.md)
 
-![Lycanites Reborn · 133 creatures](blockbench/previews/lycanites-reborn.png)
+![Unholy Nightmares · 140 creatures and story entities](blockbench/previews/unholy-nightmares.png)
 
 Magma Silex swim through Nether lava. Void Aegis patrol End cities. Back home, a whirlpool can open in a familiar stretch of river, surrounded by tentacles.
 
-**Lycanites Reborn** is an independent reimagining of the original mod for Fabric. It brings new animated models, regional variants and a single Kraken that carries a dungeon inside its body.
+**Unholy Nightmares** is an independent reimagining of the original mod for Fabric. It brings new animated models, regional variants and a single Kraken that carries a dungeon inside its body.
 
 ## What's new
 
@@ -20,8 +22,10 @@ Magma Silex swim through Nether lava. Void Aegis patrol End cities. Back home, a
 - **One Kraken per save.** It can surface in different bodies of water. Everyone on a server shares the same dungeon. Retry as often as you like until the Heart falls. The Kraken stays dead for the rest of that save.
 - **A rescue at sea.** Wild Healer can whisk you to safety if the Kraken catches you by surprise on your first encounter. Each player can receive this rescue once.
 - **Equipment and food.** Summon a Spriggan, use the elemental staff for eight seconds of Strength and Fire Resistance, or try the soul incubator. There are 40 foods and 64 cooking recipes.
+- **The Shooting Star.** Place the machine to reveal nearby ore with a scanning laser, then give it an order to mine all nearby veins. It fires star-like beams while working and stores materials until you collect them. Automatic smelting is available in its interface.
+- **Pickaxe modes.** Hold a pickaxe and press `G` to cycle through Normal, Vein Mining, Auto Smelt and Vein & Smelt. Mine one million ore blocks with modded pickaxes or The Shooting Star to earn **Misanthropy?**.
 - **Dungeons and discoveries.** While exploring, 3–5 floor towers can appear in the Overworld, Nether and End. Their look and enemies follow the dimension and broad biome family. An attached side wing can extend an Ancient City while leaving its original halls intact.
-- **Random structures and ores.** A hunter's shelter with a loot chest can appear on an open plot in a village. Three new ores generate in the Overworld, Nether and End. Each ore can be disabled in `config/lycanites-reborn/ores.json`.
+- **Random structures and ores.** A hunter's shelter with a loot chest can appear on an open plot in a village. Three new ores generate in the Overworld, Nether and End. Each ore can be disabled in `config/unholy-nightmares/ores.json`.
 - **Exploration rewards.** Dungeons have themed floor chests and separate boss loot tables with unique items.
 
 ## Creatures in the wild
@@ -36,7 +40,7 @@ Magma Silex swim through Nether lava. Void Aegis patrol End cities. Back home, a
 Flames flicker around Khalk, Ignibus folds its wings and Ika switches animations as it crawls ashore. Cinder fires small fireballs.
 
 <details>
-<summary><strong>Full bestiary · 120 species across 17 families and 11 variants</strong></summary>
+<summary><strong>Full bestiary · 132 species and variants across 17 families</strong></summary>
 
 These creatures have spawn eggs. Natural spawning is still a work in progress. The Kraken and its Heart belong to a separate encounter.
 
@@ -52,7 +56,7 @@ These creatures have spawn eggs. Natural spawning is still a work in progress. T
 | Dragons (6) | Cockatrice, Ignibus, Morock, Quetzodracl, Remobra, Zoataur |
 | Imps (5) | Afrit, Arix, Clink, Gnekk, Pixen |
 | Reptiles (5) | Arisaur, Aspid, Geken, Khalk, Thresher |
-| Plants (5) | Ent, Shambler, Tpumpkyn, Treant, Triffid |
+| Plants (6) | Ent, Shambler, Sporebell, Tpumpkyn, Treant, Triffid |
 | Worms (4) | Crusk, Ika, Serpix, Umibas |
 | Avians (4) | Raiko, Roc, Uvaraptor, Ventoraptor |
 | Amphibians (3) | Aglebemu, Ningen, Salamander |
@@ -98,10 +102,10 @@ The Kraken reacts to hits. Only killing its 320 HP Heart ends the encounter. Whe
 ## Installation
 
 1. Install **Java 21** and [Fabric Loader](https://fabricmc.net/use/installer/) **0.16.10 or later** for Minecraft **1.21.1**.
-2. Download [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) and the `lycanites-reborn-fabric-….jar` from [Releases](https://github.com/p7x-dev/lycanites-reborn/releases). Alpha builds appear under **Pre-release**.
+2. Download [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) and the `unholy-nightmares-fabric-….jar` from [Releases](https://github.com/p7x-dev/lycanites-reborn/releases). Alpha builds appear under **Pre-release**.
 3. Place both JARs in `mods` and launch Fabric. For multiplayer, install matching versions on the server and each client.
 
-**Alpha status.** Back up your world before updating. Some creatures are currently available only through spawn eggs in the Lycanites Reborn creative tab. Dungeon generation is experimental: biome variants are currently grouped, and a distinct dungeon for every biome plus a mini-boss on every floor are still unfinished. Taming, mounts, the bestiary and full classic dungeon generation also remain in development.
+**Alpha status.** Back up your world before updating. Some creatures are currently available only through spawn eggs in the Unholy Nightmares creative tab. Dungeon generation is experimental: biome variants are currently grouped, and a distinct dungeon for every biome plus a mini-boss on every floor are still unfinished. Taming, mounts, the bestiary and full classic dungeon generation also remain in development.
 
 The early Lycanitary shader preview is bundled with the mod and copied to `shaderpacks` on the first client launch when Iris is installed. Select Lycanitary in shader settings to use it. The mod also works without Iris.
 
