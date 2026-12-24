@@ -114,8 +114,6 @@ jobs:
         env:
           PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
-          RESOURCE_PACK_ID: ${{ secrets.CURSEFORGE_RESOURCE_PACK_PROJECT_ID }}
-          SHADER_PACK_ID: ${{ secrets.CURSEFORGE_SHADERPACK_PROJECT_ID }}
         run: |
           missing=()
           [[ -n "$PROJECT_ID" ]] || missing+=(CURSEFORGE_PROJECT_ID)
@@ -125,20 +123,9 @@ jobs:
             exit 1
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
-          if [[ -n "$RESOURCE_PACK_ID" ]]; then
-            echo "resource_pack_enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "resource_pack_enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Resource pack upload skipped; configure CURSEFORGE_RESOURCE_PACK_PROJECT_ID."
-          fi
-          if [[ -n "$SHADER_PACK_ID" ]]; then
-            echo "shader_pack_enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "shader_pack_enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Shader pack upload skipped; configure CURSEFORGE_SHADERPACK_PROJECT_ID."
-          fi
       - name: Publish Fabric JAR to CurseForge
         if: steps.curseforge_config.outputs.enabled == 'true'
+        id: publish_curseforge_mod
         uses: Kira-NT/mc-publish@v3
         with:
           files: dist/*.jar
@@ -150,25 +137,32 @@ jobs:
           loaders: fabric
           game-versions: 1.21.1
           java: 21
-      - name: Publish resource pack to CurseForge
-        if: steps.curseforge_config.outputs.resource_pack_enabled == 'true'
-        uses: Kira-NT/mc-publish@v3
-        with:
-          files: dist/Unholy-Nightmares-128x.zip
-          curseforge-id: ${{ secrets.CURSEFORGE_RESOURCE_PACK_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
-          name: Unholy Nightmares 128x v${{ needs.verify.outputs.version }}
-          version: ${{ needs.verify.outputs.version }}
-          version-type: alpha
-          game-versions: 1.21.1
-      - name: Publish Lycanitary shader pack to CurseForge
-        if: steps.curseforge_config.outputs.shader_pack_enabled == 'true'
-        uses: Kira-NT/mc-publish@v3
-        with:
-          files: dist/Unholy-Nightmares-Lycanitary.zip
-          curseforge-id: ${{ secrets.CURSEFORGE_SHADERPACK_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
-          name: Lycanitary Shader v${{ needs.verify.outputs.version }}
-          version: ${{ needs.verify.outputs.version }}
-          version-type: alpha
-          game-versions: 1.21.1
+      - name: Attach resource pack and shader pack to the CurseForge mod file
+        if: steps.curseforge_config.outputs.enabled == 'true'
+        working-directory: dist
+        env:
+          PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+          API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
+          PARENT_FILE_ID: ${{ steps.publish_curseforge_mod.outputs.curseforge-version }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          upload_additional_file() {
+            local path="$1"
+            local display_name="$2"
+            local metadata
+            metadata=$(jq -n \
+              --arg name "$display_name" \
+              --arg version "$VERSION" \
+              --argjson parent "$PARENT_FILE_ID" \
+              '{displayName: $name, releaseType: "alpha", parentFileID: $parent,
+                changelogType: "markdown", changelog: "Additional file for Unholy Nightmares v" + $version}')
+            curl --fail-with-body --silent --show-error \
+              -H "X-Api-Token: $API_TOKEN" \
+              -F "metadata=$metadata" \
+              -F "file=@$path" \
+              "https://minecraft.curseforge.com/api/projects/$PROJECT_ID/upload-file"
+          }
+
+          [[ -n "$PARENT_FILE_ID" ]] || { echo "::error::CurseForge did not return the main file ID."; exit 1; }
+          upload_additional_file "Unholy-Nightmares-128x.zip" "Unholy Nightmares 128x Resource Pack v$VERSION"
+          upload_additional_file "Unholy-Nightmares-Lycanitary.zip" "Lycanitary Shader Pack v$VERSION"
