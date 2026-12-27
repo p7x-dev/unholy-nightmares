@@ -6,6 +6,6 @@ option.info10.comment=Оригинальный пак: Complementary Reimagined,
 profile.LYCA_ATMOSPHERIC=Lycanitary · кинематографическая атмосфера
 profile.LYCA_ULTRA_ATMOSPHERIC=Lycanitary · ультра атмосфера
 option.LYCA_REALM_EFFECTS=Эффекты измерений боссов
-option.LYCA_REALM_EFFECTS.comment=Сила дымки, искр, пыли и медленных искажений в измерениях боссов. Доступно только при использовании Lycanitary.
+option.LYCA_REALM_EFFECTS.comment=Сила дымки, дрейфующих частиц и мягкого преломления изображения в измерениях Lycanitary.
 option.LYCA_ORE_SHIMMER=Переливчатость руд Unholy Nightmares
 option.LYCA_ORE_SHIMMER.comment=Настраивает движущийся блеск и мягкую пульсацию жил руд мода. Работает с эффектом GLOWING_ORE_MODDED.

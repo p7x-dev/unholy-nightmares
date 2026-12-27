@@ -11,8 +11,9 @@ Zip the contents of `Lycanitary/` (so `shaders/` and `pack.mcmeta` are at the ar
 - Darkens low-light caves and ruins using the player's sampled eye light.
 - Gives the End a cooler, darker grade and a restrained distance haze.
 - Adds a warm grade to the Nether and a pulsing red cast inside `lycanitesreborn:kraken_interior`.
-- Adds slow, restrained arena effects: drifting embers and heat haze in the Nether, cold star motes in the End, underwater silt and current ripples in the Kraken interior, and violet spores with moving haze in the Veil. Quiet Dream receives a very subdued mist treatment.
-- Exposes a `Boss Realm Atmosphere` slider in Iris so players can tone down or disable these effects.
+- Adds slow, restrained arena effects: drifting embers and heat haze in the Nether, cold star motes and radial refraction in the End, underwater silt and current ripples in the Kraken interior, and violet spores with moving haze in the Veil. Quiet Dream receives a very subdued mist treatment.
+- Uses scene depth to keep realm haze on world geometry, soften motes against nearby surfaces and leave the open sky clear. Cave grading now protects torchlight and emissive highlights while deepening shadowed areas.
+- Exposes a `Boss Realm Atmosphere` setting in Iris so players can tone down or disable these effects.
 - Adds a small depth-aware screen-space glow around bright pixels. Neighboring surfaces at different depths do not bleed into each other.
 - Makes the mod's shadow, ember and End ores pulse softly, with narrow animated highlights that travel across the bright veins. Tune this with `Unholy Nightmares Ore Shimmer` in Iris.
 - Tints the view underwater and adds a restrained vignette. Both effects can be reduced in shader settings.

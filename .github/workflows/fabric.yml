@@ -14,11 +14,86 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mod: ${{ steps.filter.outputs.mod }}
+      mod_asset: ${{ steps.filter.outputs.mod_asset }}
+      resource: ${{ steps.filter.outputs.resource }}
+      shader: ${{ steps.filter.outputs.shader }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mod=false
+          mod_asset=false
+          resource=false
+          shader=false
+
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            mod=true
+            mod_asset=true
+            resource=true
+            shader=true
+          else
+            base="$BEFORE_SHA"
+            [[ "$EVENT_NAME" == pull_request ]] && base="$PR_BASE_SHA"
+            if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+              mod=true
+              mod_asset=true
+              resource=true
+              shader=true
+            else
+              while IFS= read -r path; do
+                case "$path" in
+                  fabric-loader/src/main/java/*|fabric-loader/src/test/*|fabric-loader/src/gametest/*|fabric-loader/build.gradle|fabric-loader/settings.gradle|fabric-loader/gradle.properties|fabric-loader/gradlew|fabric-loader/gradle/*|fabric-loader/tools/*|blockbench/*)
+                    mod=true
+                    ;;
+                esac
+                case "$path" in
+                  fabric-loader/src/main/resources/*|src/main/resources/*|shaderpack/Lycanitary.zip|shaderpack/Lycanitary/*)
+                    mod_asset=true
+                    ;;
+                esac
+                case "$path" in
+                  resourcepack/*|fabric-loader/src/main/resources/assets/lycanitesreborn/textures/*|src/main/resources/assets/lycanitesreborn/textures/*)
+                    resource=true
+                    ;;
+                esac
+                case "$path" in
+                  shaderpack/Lycanitary/*|shaderpack/Lycanitary.zip)
+                    shader=true
+                    ;;
+                esac
+              done < <(git diff --name-only "$base" "$GITHUB_SHA")
+            fi
+          fi
+
+          echo "mod=$mod" >> "$GITHUB_OUTPUT"
+          echo "mod_asset=$mod_asset" >> "$GITHUB_OUTPUT"
+          echo "resource=$resource" >> "$GITHUB_OUTPUT"
+          echo "shader=$shader" >> "$GITHUB_OUTPUT"
+          echo "Changed scopes: mod=$mod mod_asset=$mod_asset resource=$resource shader=$shader"
+
   verify:
+    needs: changes
+    if: needs.changes.outputs.mod == 'true' || needs.changes.outputs.mod_asset == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     outputs:
       version: ${{ steps.version.outputs.version }}
+      mod: ${{ needs.changes.outputs.mod }}
+      mod_asset: ${{ needs.changes.outputs.mod_asset }}
+      resource: ${{ needs.changes.outputs.resource }}
+      shader: ${{ needs.changes.outputs.shader }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,16 +106,58 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.6.0'
+      - name: Restore incremental Java compiler state
+        uses: actions/cache@v4
+        with:
+          path: |
+            fabric-loader/.gradle
+            fabric-loader/build/classes/java/main
+            fabric-loader/build/classes/java/test
+            fabric-loader/build/tmp/compileJava
+            fabric-loader/build/tmp/compileTestJava
+          key: unholy-fabric-javac-${{ runner.os }}-jdk21-gradle9.6-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            unholy-fabric-javac-${{ runner.os }}-jdk21-gradle9.6-${{ github.ref_name }}-
+            unholy-fabric-javac-${{ runner.os }}-jdk21-gradle9.6-main-
       - name: Choose next version
         id: version
         run: |
           version=$(python3 fabric-loader/tools/release_version.py)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Rebuild changed shader archive for the mod JAR
+        if: needs.changes.outputs.shader == 'true'
+        run: |
+          rm -f shaderpack/Lycanitary.zip
+          (cd shaderpack/Lycanitary && zip -qr ../Lycanitary.zip .)
+      - name: Compile changed Lycanitary GLSL variants
+        if: needs.changes.outputs.shader == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools
+          for realm in LYCA_NETHER LYCA_END LYCA_KRAKEN LYCA_VEIL LYCA_DREAM; do
+            source_file=$(mktemp "$RUNNER_TEMP/lyca-XXXXXX.frag")
+            {
+              printf '#version 120\n'
+              printf 'uniform sampler2D depthtex0; uniform ivec2 eyeBrightness; uniform float frameTimeCounter; uniform float viewWidth; uniform float viewHeight; uniform int isEyeInWater;\n'
+              printf '#define %s\n' "$realm"
+              cat shaderpack/Lycanitary/shaders/lib/lycaWorldGrade.glsl
+              printf '\nvoid main() { vec3 c = vec3(0.25, 0.30, 0.40); vec2 uv = vec2(0.5); LycaApplyWorldGrade(c, uv); LycaApplyRealmAtmosphere(c, uv); uv = LycaRealmUv(uv); gl_FragColor = vec4(c + vec3(uv, 0.0), 1.0); }\n'
+            } > "$source_file"
+            glslangValidator -S frag "$source_file"
+            rm "$source_file"
+          done
       - name: Build and run Java tests
+        if: needs.changes.outputs.mod == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: gradle -p fabric-loader build "-Pmod_version=$VERSION" --stacktrace --no-daemon
+        run: gradle -p fabric-loader build "-Pmod_version=$VERSION" --stacktrace --no-daemon --build-cache
+      - name: Repackage mod JAR without running the Java test suite
+        if: needs.changes.outputs.mod != 'true' && needs.changes.outputs.mod_asset == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gradle -p fabric-loader remapJar "-Pmod_version=$VERSION" --stacktrace --no-daemon --build-cache
       - name: Verify packaged models, translations and recipes
+        if: needs.changes.outputs.mod == 'true'
         run: |
           echo "::notice::Processed $(find fabric-loader/build/resources/main -name '*.bbmodel' | wc -l) models"
           for path in fabric-loader/build/devlibs/*.jar; do
@@ -60,15 +177,21 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          RESOURCE_CHANGED: ${{ needs.changes.outputs.resource }}
+          SHADER_CHANGED: ${{ needs.changes.outputs.shader }}
         run: |
           mkdir dist
           cp "fabric-loader/build/libs/unholy-nightmares-you-belong-here-fabric-$VERSION.jar" dist/
-          python3 resourcepack/build.py "fabric-loader/build/libs/unholy-nightmares-you-belong-here-fabric-$VERSION.jar" 128
-          cp resourcepack/Unholy-Nightmares-128x.zip dist/
-          cp shaderpack/Lycanitary.zip dist/Unholy-Nightmares-Lycanitary.zip
+          if [[ "$RESOURCE_CHANGED" == true ]]; then
+            python3 resourcepack/build.py "fabric-loader/build/libs/unholy-nightmares-you-belong-here-fabric-$VERSION.jar" 128
+            cp resourcepack/Unholy-Nightmares-128x.zip dist/
+          fi
+          if [[ "$SHADER_CHANGED" == true ]]; then
+            (cd shaderpack/Lycanitary && zip -qr "$GITHUB_WORKSPACE/dist/Unholy-Nightmares-Lycanitary.zip" .)
+          fi
           cd dist
           unzip -p *.jar fabric.mod.json | jq -e --arg v "$VERSION" '.version == $v'
-          sha256sum *.jar *.zip > SHA256SUMS
+          sha256sum * > SHA256SUMS
       - uses: actions/upload-artifact@v6
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -78,8 +201,8 @@ jobs:
           retention-days: 3
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (needs.changes.outputs.mod == 'true' || needs.changes.outputs.mod_asset == 'true')
+    needs: [verify, changes]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -96,15 +219,17 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           sha256sum --check SHA256SUMS
+          shopt -s nullglob
+          files=( *.jar *.zip SHA256SUMS )
           flags=()
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
           tag="v$VERSION"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $tag already exists; refreshing its verified assets."
-            gh release upload "$tag" *.jar *.zip SHA256SUMS \
+            gh release upload "$tag" "${files[@]}" \
               --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" *.jar *.zip SHA256SUMS \
+            gh release create "$tag" "${files[@]}" \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes \
               --title "Unholy Nightmares: You Belong Here v$VERSION · Fabric 1.21.1" "${flags[@]}"
           fi
@@ -136,14 +261,16 @@ jobs:
           loaders: fabric
           game-versions: 1.21.1
           java: 21
-      - name: Attach resource pack and shader pack to the CurseForge mod file
-        if: steps.curseforge_config.outputs.enabled == 'true'
+      - name: Attach changed resource and shader packs to the CurseForge mod file
+        if: steps.curseforge_config.outputs.enabled == 'true' && (needs.changes.outputs.resource == 'true' || needs.changes.outputs.shader == 'true')
         working-directory: dist
         env:
           PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
           PARENT_FILE_ID: ${{ steps.publish_curseforge_mod.outputs.curseforge-version }}
           VERSION: ${{ needs.verify.outputs.version }}
+          RESOURCE_CHANGED: ${{ needs.changes.outputs.resource }}
+          SHADER_CHANGED: ${{ needs.changes.outputs.shader }}
         run: |
           upload_additional_file() {
             local path="$1"
@@ -163,5 +290,56 @@ jobs:
           }
 
           [[ -n "$PARENT_FILE_ID" ]] || { echo "::error::CurseForge did not return the main file ID."; exit 1; }
-          upload_additional_file "Unholy-Nightmares-128x.zip" "Unholy Nightmares 128x Resource Pack v$VERSION"
-          upload_additional_file "Unholy-Nightmares-Lycanitary.zip" "Lycanitary Shader Pack v$VERSION"
+          if [[ "$RESOURCE_CHANGED" == true ]]; then
+            upload_additional_file "Unholy-Nightmares-128x.zip" "Unholy Nightmares 128x Resource Pack v$VERSION"
+          fi
+          if [[ "$SHADER_CHANGED" == true ]]; then
+            upload_additional_file "Unholy-Nightmares-Lycanitary.zip" "Lycanitary Shader Pack v$VERSION"
+          fi
+
+  update-auxiliary-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.mod != 'true' && needs.changes.outputs.mod_asset != 'true' && (needs.changes.outputs.resource == 'true' || needs.changes.outputs.shader == 'true')
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        if: needs.changes.outputs.resource == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build only the changed standalone assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESOURCE_CHANGED: ${{ needs.changes.outputs.resource }}
+          SHADER_CHANGED: ${{ needs.changes.outputs.shader }}
+        run: |
+          mkdir dist
+          if [[ "$SHADER_CHANGED" == true ]]; then
+            (cd shaderpack/Lycanitary && zip -qr "$GITHUB_WORKSPACE/dist/Unholy-Nightmares-Lycanitary.zip" .)
+          fi
+          if [[ "$RESOURCE_CHANGED" == true ]]; then
+            tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')
+            [[ -n "$tag" ]] || { echo "::error::No existing GitHub release found for the resource pack update."; exit 1; }
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*you-belong-here-fabric-*.jar' --dir dist
+            jar=$(find dist -maxdepth 1 -name '*.jar' -print -quit)
+            [[ -n "$jar" ]] || { echo "::error::Latest release does not contain the mod JAR needed to build the resource pack."; exit 1; }
+            python3 resourcepack/build.py "$jar" 128
+            cp resourcepack/Unholy-Nightmares-128x.zip dist/
+          fi
+          unzip -t dist/*.zip
+      - name: Replace only changed assets on the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')
+          [[ -n "$tag" ]] || { echo "::error::No existing GitHub release found for the asset update."; exit 1; }
+          files=()
+          [[ ! -f dist/Unholy-Nightmares-Lycanitary.zip ]] || files+=(dist/Unholy-Nightmares-Lycanitary.zip)
+          [[ ! -f dist/Unholy-Nightmares-128x.zip ]] || files+=(dist/Unholy-Nightmares-128x.zip)
+          gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber

@@ -97,6 +97,10 @@ void main() {
             texCoordM += WATER_REFRACTION_INTENSITY * 0.00035 * sin((texCoord.x + texCoord.y) * 25.0 + frameTimeCounter * 3.0);
     #endif
 
+    #if defined LYCA_NETHER || defined LYCA_END || defined LYCA_KRAKEN || defined LYCA_VEIL || defined LYCA_DREAM
+        texCoordM = LycaRealmUv(texCoordM);
+    #endif
+
     vec3 color = texture2D(colortex3, texCoordM).rgb;
 
     #if CHROMA_ABERRATION > 0

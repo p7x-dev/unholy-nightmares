@@ -7,8 +7,10 @@ Lycanitary is an optional Iris shader pack for Minecraft 1.21.1. Its source is i
 - Deepens low-light caves, including the Ancient City, using the player's sampled eye light.
 - Gives the End a cooler grade, lower exposure and restrained distance haze.
 - Warms the Nether and gives the Kraken interior a pulsing red cast.
-- Adds dimension-specific boss-realm atmosphere: drifting embers and heat shimmer in the Nether, cold star dust in the End, underwater silt and current ripples in the Kraken interior, violet spores in the Veil, and subtle mist in Quiet Dream.
-- Provides a `Boss Realm Atmosphere` Iris slider for reducing or disabling the realm effects.
+- Adds dimension-specific boss-realm atmosphere: drifting embers and heat shimmer in the Nether, cold star dust and radial refraction in the End, underwater silt and current ripples in the Kraken interior, violet spores in the Veil, and subtle mist in Quiet Dream.
+- Uses the scene depth buffer to blend realm haze into distant geometry, keep the sky clear of screen-space motes, and soften particles near the camera.
+- Protects torchlight and emissive highlights from cave darkening while increasing contrast in low-light shadows.
+- Provides a `Boss Realm Atmosphere` Iris setting in the Lycanitary menu for reducing or disabling the realm effects. The Low, Medium and High presets set it to restrained, default and strong levels.
 - Adds a pulsing emissive sheen to the mod's three custom ores, controlled by the `Unholy Nightmares Ore Shimmer` slider.
 - Adds a four-neighbor soft glow around bright pixels. Existing emissive creature model parts and the new luminous ores can catch it.
 - Exposes Low, Medium and High profiles, plus separate atmosphere sliders.

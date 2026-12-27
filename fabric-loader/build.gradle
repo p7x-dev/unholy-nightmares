@@ -115,6 +115,7 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
+    options.incremental = true
 }
 
 // Gradle 8.14.4 and 9 also run the inherited Jar action on Loom 1.8 remap tasks.
