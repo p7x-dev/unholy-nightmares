@@ -1,0 +1,14 @@
+{
+  "parent": "lycanitesreborn:dungeon/mein_herz_in_flammen",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": { "minecraft:custom_model_data": 26 }
+    },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.golgotha.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.golgotha.description" },
+    "hidden": true,
+    "frame": "challenge"
+  }
+}

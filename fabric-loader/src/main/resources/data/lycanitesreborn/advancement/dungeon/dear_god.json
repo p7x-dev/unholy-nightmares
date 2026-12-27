@@ -1,0 +1,12 @@
+{
+  "parent": "lycanitesreborn:dungeon/a_new_end",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:reinforced_deepslate" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.dear_god.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.dear_god.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

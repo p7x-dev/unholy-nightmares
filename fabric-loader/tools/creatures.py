@@ -39,6 +39,7 @@ def add(d, royal=False):
     if name == 'spriggan_royal':
         model += '_glow'
     spirit = base in {'amalgalich', 'rahovart', 'astaroth', 'asmodeus', 'apollyon', 'ostimien', 'ignibus', 'clink', 'vorach', 'umibas', 'raidra', 'concapede', 'tpumpkyn', 'behemophet', 'belphegor', 'cherufe', 'volcan', 'cockatrice', 'quetzodracl', 'jabberwock', 'kathoga', 'ningen', 'stryder', 'herma', 'khalk', 'geken', 'aglebemu', 'wildkin', 'shambler', 'ghoul', 'cryptkeeper', 'troll', 'ettin', 'kobold', 'conba', 'arix', 'gnekk', 'bobeko', 'brucha', 'ent', 'treant', 'cinder', 'wisp', 'aegis', 'morock', 'argus', 'vapula', 'geonach', 'jengu', 'zephyr', 'reiver', 'xaphan', 'darkling', 'trite', 'geist', 'necrovore', 'naxiris', 'remobra', 'raiko', 'sutiramu', 'erepede', 'calpod', 'gorgomite', 'eyewig', 'lacedon', 'krake', 'salamander', 'wendigo', 'maug', 'dawon', 'chupacabra', 'warg', 'feradon', 'barghest', 'shade', 'wraamon', 'frostweaver', 'lycosa', 'serpix', 'crusk', 'triffid', 'uvaraptor', 'ventoraptor', 'zoataur', 'jouste', 'joustealpha', 'yale', 'aspid', 'arisaur', 'cephignis', 'skylus', 'thresher', 'ioray', 'ika', 'abaia', 'abtu', 'roa', 'spectre', 'malwrath', 'wraith', 'tremor', 'eechetik', 'sylph', 'reaper', 'banshee', 'vespid', 'vespidqueen', 'grigori', 'grell', 'balayang', 'afrit', 'epion', 'pixen', 'nymph'}
+    spawning = d.get('spawning', {})
     if spirit:
         model = name + '_reborn'
     if not custom and not royal and not spirit:
@@ -74,6 +75,9 @@ def add(d, royal=False):
         assert (assets/f'textures/entity/{name}.png').is_file(), name
     if not custom or royal:
         catalog.append(dict(name=name, model=model, custom=custom or spirit, motion=motion, passive=passive,
+                            groups=d.get('groups', []), dimensionIds=spawning.get('dimensionIds', []),
+                            dimensionListType=spawning.get('dimensionListType', ''),
+                            biomeTags=spawning.get('biomeTags', []), biomeIds=spawning.get('biomeIds', []),
                             width=d['width']*scale, height=d['height']*scale,
                             health=d['health'], armor=d['armor'], speed=d['speed']/100, damage=d['damage'],
                             shell=int(d['eggBackColor'][1:],16), spots=0xE9BA54 if royal else int(d['eggForeColor'][1:],16)))
@@ -118,12 +122,13 @@ for lang,title in [('en_us','Void Morock'), ('ru_ru','Морок Пустоты'
     translations[lang]['entity.lycanitesreborn.void_morock'] = title
     translations[lang]['item.lycanitesreborn.void_morock_spawn_egg'] = title+' Spawn Egg' if lang=='en_us' else 'Яйцо призыва — '+title
 for name, title, ru, family, motion, w, h, hp, shell, spots in [
+    ('sporebell','Sporebell','Спорозвон','plant','walk',.88,1.05,16,0xb73243,0x93ffe4),
     ('lava_jengu','Lava Jengu','Лавовый дженгу','elemental','air',.8,1.6,30,0x352e37,0xff861a),
     ('void_vapula','Void Vapula','Вапула Пустоты','elemental','air',.8,1.6,36,0x31234a,0xc666ff),
     ('nether_spriggan','Nether Spriggan','Адский спригган','elemental','hover',1,2.4,32,0x561529,0xff9632),
     ('magma_silex','Magma Silex','Магмовый сайлекс','aquatic','swim',.85,.65,14,0x25212b,0xff6812)]:
-    catalog.append(dict(name=name, model=name, custom=True, motion=motion, passive=name in {"nether_spriggan", "magma_silex"}, width=w, height=h,
-                        health=hp, armor=4, speed=.26, damage=5, shell=shell, spots=spots))
+    catalog.append(dict(name=name, model=name, custom=True, motion=motion, passive=name in {"sporebell", "nether_spriggan", "magma_silex"}, width=w, height=h,
+                        health=hp, armor=4, speed=.26, damage=0 if name=="sporebell" else 5, shell=shell, spots=spots))
     write(target/f'models/item/{name}_spawn_egg.json', egg(name, family))
     for lang,label in [('en_us',title),('ru_ru',ru)]:
         translations[lang]['entity.lycanitesreborn.'+name] = label
@@ -148,6 +153,7 @@ for source in (src/'common/lycanitesreborn/creatures').glob('*.json'):
     original_by_name[json.loads(source.read_text())['name']] = json.loads(source.read_text())
 entries = []
 added_lore = {
+    'sporebell': ('plant', 'Its luminous gills sway like little bells across mushroom fields.', 'В грибных полях светящиеся пластинки под его шляпкой качаются, словно колокольчики.', 'Offer bone meal on mycelium to collect a mushroom.', 'Предложи костную муку на мицелии, чтобы получить гриб.'),
     'void_darkling': ('aberration', 'A shadow-born hunter drawn to the End cities.', 'Охотник из тени, которого притягивают города Края.', 'It stalks isolated targets and retreats into darkness.', 'Выслеживает отставших и скрывается во тьме.'),
     'void_aegis': ('golem', 'A living shield sworn to guard End city ruins.', 'Живой щит, поклявшийся охранять руины городов Края.', 'It blocks direct approaches and punishes careless attackers.', 'Преграждает путь и наказывает за беспечную атаку.'),
     'void_morock': ('dragon', 'A void-touched dragon that circles the outer islands.', 'Дракон, отмеченный Пустотой и кружащий над дальними островами.', 'It dives from above and controls open ground.', 'Налетает сверху и держит под контролем открытое пространство.'),
@@ -182,6 +188,11 @@ for creature in catalog:
         'spawnEgg': 'lycanitesreborn:' + name + '_spawn_egg'
     })
 entries.extend([
+    dict(id='bellkeeper',displayName='Abyssal Bellkeeper',displayNameRu='Звонарь Бездны',
+         family='boss',groups=['boss'],description='The keeper rings for those who cross the Veil.',
+         descriptionRu='Его колокола звонят по тем, кто пересёк Завесу.',habitat='The Veil',habitatRu='Завеса',
+         combat='Avoid the blue flames. Touch the lit seal.',combatRu='Избегай синего пламени. Коснись сияющей печати.',
+         model='bellkeeper',motion='stationary',health=360,damage=8,spawnEgg=None),
     {'id':'kraken','displayName':'The Kraken','displayNameRu':'Кракен','family':'aquatic','groups':['boss'],
      'description':'A colossal sea creature whose maw opens into a hostile inner world.',
      'descriptionRu':'Колоссальное морское существо, пасть которого ведёт во враждебный внутренний мир.',
@@ -199,6 +210,12 @@ entries.extend([
 ])
 write(output/'data/lycanitesreborn/bestiary/entries.json', {'entries': entries})
 generate_dungeons(output, translations, write)
+from materials import generate as generate_materials, png
+from equipment import generate_equipment
+generate_equipment(output, translations, write, png)
+generate_materials(output, translations, write)
+from inventory_art import render_icons
+render_icons()
 write(output/'lycanites-translations.json',translations)
 
 # Package the exact same projects selected by the renderer, including standalone mobs.
@@ -207,7 +224,7 @@ wild = target / 'models/wild'
 wild.mkdir(parents=True, exist_ok=True)
 models = {row['model'] for row in catalog if row['custom']}
 models.update(name + '_wild' for name in dedicated)
-models.update({"kraken_reborn", "kraken_heart_reborn"})
+models.update({"hourkeeper", "bellkeeper", "kraken_reborn", "kraken_heart_reborn", "flame_witness", "starless_warden"})
 for model in sorted(models):
     filename = model + '.bbmodel'
     copyfile(projects / filename, wild / filename)

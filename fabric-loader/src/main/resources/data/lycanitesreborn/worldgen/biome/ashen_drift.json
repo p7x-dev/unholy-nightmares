@@ -1,0 +1,53 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.95,
+  "downfall": 0,
+  "effects": {
+    "fog_color": 8406102,
+    "sky_color": 3741228,
+    "water_color": 4418179,
+    "water_fog_color": 1248809,
+    "particle": {
+      "probability": 0.001,
+      "options": {
+        "type": "minecraft:ash"
+      }
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "spawn_costs": {
+    "lycanitesreborn:void_morock": {
+      "energy_budget": 0.12,
+      "charge": 1.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "lycanitesreborn:void_aegis",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "lycanitesreborn:void_morock",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  }
+}

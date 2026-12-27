@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Галерея — Unholy Nightmares</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script src="showcase.js" defer></script>
+</head>
+<body class="showcase-page">
+  <header class="topbar">
+    <a class="wordmark" href="index.html"><span class="mark">UN</span><span>UNHOLY<br>NIGHTMARES</span></a>
+    <nav><a href="index.html#gallery">Главная</a></nav>
+    <a class="button button-small" href="index.html#gallery">Вернуться</a>
+  </header>
+  <main class="showcase-main">
+    <p class="eyebrow">MINECRAFT 1.21.1 · FABRIC</p>
+    <h1>Галерея Unholy Nightmares</h1>
+    <p class="showcase-lede">Игровые кадры измерений, существ, данжей и боссов. Промо-иллюстрации отмечены отдельно.</p>
+    <div class="showcase-filters" role="group" aria-label="Фильтр галереи">
+      <button class="active" type="button" data-filter="all">Всё</button>
+      <button type="button" data-filter="dimension">Измерения</button>
+      <button type="button" data-filter="habitat">Существа</button>
+      <button type="button" data-filter="dungeon">Данжи и структуры</button>
+      <button type="button" data-filter="boss">Боссы</button>
+      <button type="button" data-filter="promo">Промо-арт</button>
+    </div>
+    <p class="showcase-status" id="showcase-status" aria-live="polite">Загрузка галереи…</p>
+    <div class="showcase-grid" id="showcase-grid"></div>
+  </main>
+</body>
+</html>

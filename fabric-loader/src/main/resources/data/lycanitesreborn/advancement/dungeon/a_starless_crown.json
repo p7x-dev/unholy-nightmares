@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/one_step_closer",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "lycanitesreborn:lycanites_reborn_icon", "components": { "minecraft:custom_model_data": 25 } },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.a_starless_crown.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.a_starless_crown.description" },
+    "hidden": true,
+    "frame": "challenge"
+  }
+}

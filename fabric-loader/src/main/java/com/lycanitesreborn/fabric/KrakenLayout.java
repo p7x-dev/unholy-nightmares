@@ -3,7 +3,15 @@ package com.lycanitesreborn.fabric;
 /** Local height zero is the dry floor. Only the central swim tunnel dips below it. */
 final class KrakenLayout {
     static final int WIDTH = 22, START = -9, END = 68, LOW = -5, HIGH = 27;
-    enum Cell { VOID, AIR, WATER, MUSCLE, TENDON, RIB, VEIN, LAMP, FLOOR }
+    enum Cell { VOID, AIR, WATER, MUSCLE, TENDON, RIB, VEIN, LAMP, FLOOR, BEDROCK }
+
+    private static boolean inside(int x, int h, int z) {
+        return Math.abs(x) < WIDTH && z > START && z < END && h > LOW && h < HIGH;
+    }
+
+    private static boolean open(int x, int h, int z) {
+        return inside(x, h, z) && hollow(x, h, z);
+    }
 
     private static boolean chamber(int x, int h, int z, int rx, int height, int rz) {
         return x*x/(double)(rx*rx) + z*z/(double)(rz*rz)
@@ -25,9 +33,11 @@ final class KrakenLayout {
 
     static Cell cell(int x, int h, int z) {
         int side = Math.abs(x);
-        // The central shortcut is flooded while the surrounding chamber stays dry.
-        if (hollow(x,h,z) && h == 1 && side <= 2 && z >= 10 && z <= 32) return Cell.WATER;
-        if (hollow(x,h,z)) {
+        // The lowest written layer is a floor, so a fall can never reach the void.
+        if (h == LOW) return Cell.BEDROCK;
+        // Keep the two-block-high swim lane flooded as it passes under the dry gut.
+        if (open(x,h,z) && h == 1 && side <= 2 && z >= 10 && z <= 32) return Cell.WATER;
+        if (open(x,h,z)) {
             if (h <= 0) return Cell.WATER;
             // Pairs of curved supports leave a clear central lane around the altar.
             if (z >= 40 && z <= 60 && z % 10 == 0 && h < 13
@@ -37,14 +47,14 @@ final class KrakenLayout {
             return Cell.AIR;
         }
         // Seal every exposed face, including ceilings above the flooded shortcut.
-        if (hollow(x,h+1,z)) {
+        if (open(x,h+1,z)) {
             if (h < 0) return z % 4 == 0 && x == 0 ? Cell.LAMP : Cell.FLOOR;
             if (z >= 35 && Math.abs(x*x+(z-50)*(z-50)-64) < 7) return Cell.VEIN;
             if (z >= 8 && z <= 34 && side > 4 && side == Math.min(13,3+Math.min(z-8,34-z))) return Cell.VEIN;
             return Cell.FLOOR;
         }
-        if (!(hollow(x+1,h,z) || hollow(x-1,h,z) || hollow(x,h,z+1) || hollow(x,h,z-1)
-                || hollow(x,h-1,z))) return Cell.VOID;
+        if (!(open(x+1,h,z) || open(x-1,h,z) || open(x,h,z+1) || open(x,h,z-1)
+                || open(x,h-1,z))) return Cell.VOID;
         if ((h == 3 || h < 0) && z % 5 == 0) return Cell.LAMP;
         if (Math.floorMod(z+h/5,6) == 0) return Cell.RIB;
         if (h == 2 + Math.floorMod(z/3,3)) return Cell.VEIN;

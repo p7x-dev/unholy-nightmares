@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Unholy Nightmares — существа, данжи и история для Minecraft 1.21.1 Fabric.">
+  <title>Unholy Nightmares — не всё в темноте хочет напасть</title>
+  <link rel="icon" href="assets/icon.webp" type="image/webp">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Unholy Nightmares home">
+      <img src="assets/icon.webp" alt="">
+      <span>UNHOLY<br>NIGHTMARES</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#story" data-en="The story" data-ru="История">История</a>
+      <a href="#gallery" data-en="Gallery" data-ru="Галерея">Галерея</a>
+      <a href="#features" data-en="Features" data-ru="Возможности">Возможности</a>
+    </nav>
+    <div class="top-actions">
+      <button class="language" id="language" type="button" aria-label="Switch language">EN</button>
+      <a class="button button-small" href="https://github.com/p7x-dev/unholy-nightmares/releases" data-en="Get the mod" data-ru="Скачать мод">Скачать мод</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-en="A creature and story mod · Minecraft 1.21.1 · Fabric" data-ru="Существа и история · Minecraft 1.21.1 · Fabric">Существа и история · Minecraft 1.21.1 · Fabric</p>
+        <h1 data-en="The world is familiar.<br><em>The attention isn’t.</em>" data-ru="Мир знакомый.<br><em>Внимание — нет.</em>">Мир знакомый.<br><em>Внимание — нет.</em></h1>
+        <p class="hero-lede" data-en="A river starts turning in place. Something moves below it. Later, you find a note that seems to know what you did." data-ru="Река начинает кружиться на месте. Под водой кто-то шевелится. А потом ты находишь запись, которая будто знает, что ты сделал.">Река начинает кружиться на месте. Под водой кто-то шевелится. А потом ты находишь запись, которая будто знает, что ты сделал.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/p7x-dev/unholy-nightmares/releases" data-en="Explore the latest build" data-ru="Открыть последнюю сборку">Открыть последнюю сборку</a>
+          <a class="text-link" href="#gallery" data-en="Take a look around ↓" data-ru="Осмотреться ↓">Осмотреться ↓</a>
+        </div>
+        <div class="hero-meta"><span>Fabric</span><i></i><span>Minecraft 1.21.1</span><i></i><span>Alpha</span></div>
+      </div>
+      <div class="hero-art" aria-label="Unholy Nightmares eye emblem">
+        <div class="hero-halo"></div>
+        <img src="assets/icon.webp" alt="Зелёный глаз в золотой раме среди фиолетового дыма">
+        <span class="hero-coordinate">THE WORLD IS WATCHING</span>
+      </div>
+      <div class="hero-index">01 / 04</div>
+    </section>
+
+    <section class="intro" id="story">
+      <div class="section-label"><span>01</span><span data-en="A little context" data-ru="Немного контекста">Немного контекста</span></div>
+      <div>
+        <h2 data-en="It starts with creatures.<br>It doesn’t stay there." data-ru="Всё начинается с существ.<br>Но дело не только в них.">Всё начинается с существ.<br>Но дело не только в них.</h2>
+        <p data-en="Explore the Overworld, Nether and End. Find dungeons, meet more than 130 creatures and variants, and follow a story that changes with your choices. The clues are in the game. The references are there if you recognize them." data-ru="Исследуй обычный мир, Нижний мир и Энд. Ищи данжи, встречай более 130 существ и вариантов, следи за историей, которая меняется вслед за твоими решениями. Все подсказки есть в игре. А отсылки — если узнаешь.">Исследуй обычный мир, Нижний мир и Энд. Ищи данжи, встречай более 130 существ и вариантов, следи за историей, которая меняется вслед за твоими решениями. Все подсказки есть в игре. А отсылки — если узнаешь.</p>
+        <p class="question" data-en="Can you find them all—and put them to use?" data-ru="Сможешь найти все отсылки и применить их в игре?">Сможешь найти все отсылки и применить их в игре?</p>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <div class="gallery-heading">
+        <div class="section-label"><span>02</span><span data-en="From the world" data-ru="Из мира мода">Из мира мода</span></div>
+        <div class="gallery-controls">
+          <a class="text-link" href="showcase.html" data-en="All screenshots ↗" data-ru="Все скриншоты ↗">Все скриншоты ↗</a>
+          <span id="slide-count">01 / 04</span>
+          <button type="button" id="previous" aria-label="Previous image">←</button>
+          <button type="button" id="next" aria-label="Next image">→</button>
+        </div>
+      </div>
+      <div class="gallery-frame">
+        <img id="slide-image" src="assets/bestiary.webp" alt="Существа Unholy Nightmares">
+        <div class="gallery-caption"><span id="slide-title">Существа в движении</span><span id="slide-note">MODELS · ANIMATIONS · VARIANTS</span></div>
+      </div>
+      <div class="gallery-dots" id="gallery-dots" aria-label="Choose an image"></div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-label"><span>03</span><span data-en="Things you’ll run into" data-ru="Что тебя ждёт">Что тебя ждёт</span></div>
+      <div class="feature-list">
+        <article class="feature feature-wide">
+          <span class="feature-number">A</span>
+          <div><h3 data-en="The Kraken has a dungeon inside." data-ru="Внутри Кракена — целый данж.">Внутри Кракена — целый данж.</h3><p data-en="One shared encounter per save. Find the entrance beneath the waterline, make your way through the body and reach the Heart." data-ru="Одно общее событие на сохранение. Найди вход под водой, пройди сквозь тело Кракена и доберись до Сердца.">Одно общее событие на сохранение. Найди вход под водой, пройди сквозь тело Кракена и доберись до Сердца.</p></div>
+          <img class="feature-image" src="assets/kraken.webp" alt="Модель Кракена">
+        </article>
+        <article class="feature">
+          <span class="feature-number">B</span>
+          <h3 data-en="The story keeps notes." data-ru="История ведёт записи.">История ведёт записи.</h3>
+          <p data-en="Dream monologues, private messages and a black book make your choices part of the story." data-ru="Монологи во сне, личные сообщения и чёрная книга вплетают твои решения в историю.">Монологи во сне, личные сообщения и чёрная книга вплетают твои решения в историю.</p>
+        </article>
+        <article class="feature star-feature">
+          <span class="feature-number">C</span>
+          <img src="assets/shooting-star.webp" alt="Звёздный реактор установки Падающая звезда">
+          <div><h3 data-en="Give the ore a work order." data-ru="Поручи руде самой себя добыть.">Поручи руде самой себя добыть.</h3><p data-en="The Shooting Star scans through the landscape, mines nearby ore and stores everything until you come back." data-ru="«Падающая звезда» сканирует ландшафт, добывает ближайшую руду и хранит её до твоего возвращения.">«Падающая звезда» сканирует ландшафт, добывает ближайшую руду и хранит её до твоего возвращения.</p></div>
+          <span class="star-streak"></span>
+        </article>
+        <article class="feature">
+          <span class="feature-number">D</span>
+          <h3 data-en="Strength isn’t the only answer." data-ru="Сила — не единственный ответ.">Сила — не единственный ответ.</h3>
+          <p data-en="Cycle pickaxe modes with G. Read the signs. Some fights ask you to understand the rules first." data-ru="Переключай режимы кирки клавишей G. Читай подсказки. В некоторых боях сначала нужно понять правила.">Переключай режимы кирки клавишей G. Читай подсказки. В некоторых боях сначала нужно понять правила.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="closing-orbit"></div>
+      <p class="eyebrow" data-en="There’s more below the surface" data-ru="Под поверхностью есть ещё кое-что">Под поверхностью есть ещё кое-что</p>
+      <h2 data-en="Ready to see what<br>the world remembers?" data-ru="Хочешь узнать,<br>что запомнил этот мир?">Хочешь узнать,<br>что запомнил этот мир?</h2>
+      <a class="button" href="https://github.com/p7x-dev/unholy-nightmares/releases" data-en="Get Unholy Nightmares" data-ru="Скачать Unholy Nightmares">Скачать Unholy Nightmares</a>
+      <p class="compat">Minecraft 1.21.1 <span>·</span> Fabric <span>·</span> Java 21</p>
+    </section>
+  </main>
+  <footer><span>UNHOLY NIGHTMARES</span><span data-en="An independent project inspired by Lycanites Mobs." data-ru="Самостоятельный проект, вдохновлённый Lycanites Mobs.">Самостоятельный проект, вдохновлённый Lycanites Mobs.</span><a href="https://github.com/p7x-dev/unholy-nightmares" data-en="Source ↗" data-ru="Исходный код ↗">Исходный код ↗</a></footer>
+</body>
+</html>

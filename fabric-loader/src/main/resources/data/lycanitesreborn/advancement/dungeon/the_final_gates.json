@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/in_the_end",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 17
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "The Final Gates?"
+    },
+    "description": {
+      "translate": "trial.lycanitesreborn.desc.the_final_gates"
+    }
+  }
+}

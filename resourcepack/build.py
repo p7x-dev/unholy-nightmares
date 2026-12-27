@@ -8,20 +8,8 @@ import zipfile
 import forest
 
 here = Path(__file__).resolve().parent
-
-# Only these fields are needed to tint the texture pack's ore blocks. Keep the
-# release builder independent from the mod's registry-generation tooling.
-ORES = [
-    ('silver','c8eaff','overworld'), ('titanium','99a2cb','overworld'),
-    ('cobalt','377fff','overworld'), ('adamantite','ed4766','overworld'),
-    ('deep_crystal','4ffcd0','overworld'), ('infernium','ff8432','nether'),
-    ('hellstone','b43446','nether'), ('ember_crystal','ffda59','nether'),
-    ('moonstone_crystal','bda6ff','overworld'), ('sunstone_crystal','ffbf73','nether'),
-    ('enderium','9843da','end'), ('astral_crystal','5ee4ff','end'),
-    ('void','9550fa','veil'), ('abyssal','1981ad','veil'),
-    ('oblivion_crystal','ebe0fe','veil'), ('nightmare','cf214f','veil'),
-    ('tidal_crystal','38d9cb','overworld'), ('dawnsteel','ffa676','overworld'),
-]
+sys.path.insert(0,str(here.parent/'fabric-loader/tools'))
+from materials import ORES
 
 java=str(Path(os.environ['JAVA_HOME'])/'bin/java') if 'JAVA_HOME' in os.environ else 'java'
 resolution=int(sys.argv[2]) if len(sys.argv)>2 else 128
@@ -37,7 +25,7 @@ with tempfile.TemporaryDirectory() as work:
     result=root/f'Unholy-Nightmares-{resolution}x.zip'
     generate('BuildPack.java',sys.argv[1],base,str(resolution))
     rock={'overworld':'54505d','nether':'672e32','end':'d4d69f','veil':'322b47'}
-    generate('TerrainArt.java',root/'blocks',mod,*[f'{name}:{color}:{rock[realm]}' for name,color,realm in ORES],
+    generate('TerrainArt.java',root/'blocks',mod,*[f'{name}:{color}:{rock[realm]}' for name,_,color,realm,*rest in ORES],
              'shadow:864baf:46414b','ember:ff9240:692d28','end:9166eb:d4d69f')
     assets=here.parent/'fabric-loader/src/main/resources/assets/lycanitesreborn/textures'
     # Only hand-authored single-image masters enter the pack. Contact-sheet crops

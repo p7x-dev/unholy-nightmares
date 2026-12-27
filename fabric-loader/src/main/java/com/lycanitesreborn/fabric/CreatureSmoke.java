@@ -15,6 +15,16 @@ final class CreatureSmoke {
                 new WildMesh(id.getPath() + "_reborn", false);
                 continue;
             }
+            if (type==Bellkeeper.TYPE || type==SealGuard.TYPE) {
+                new WildMesh(type==Bellkeeper.TYPE ? "bellkeeper" : "void_darkling",false);
+                continue;
+            }
+            var court=java.util.Arrays.stream(DungeonLord.Court.values()).filter(c->c.type==type).findFirst();
+            if (court.isPresent()) {
+                var rig=new WildMesh(court.get().mesh,false);
+                if (!rig.durations.containsKey("attack")) throw new IllegalStateException("Missing boss attack "+id);
+                continue;
+            }
             var egg = SpawnEggItem.forEntity(type);
             if (egg == null || egg.getEntityType(egg.getDefaultStack()) != type ||
                 items.getModel(egg) == client.getBakedModelManager().getMissingModel()) {

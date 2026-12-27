@@ -1,3 +1,6 @@
+// Lycanitary: animated sheen for ore pixels assigned material ID 10024.
+#define LYCA_ORE_SHIMMER 0.72 // [0.0 0.25 0.5 0.72 1.0] Animated shimmer on Lycanites ores
+
 if (mat >= 10000) {
 if (mat < 11024) {
     if (mat < 10512) {
@@ -71,6 +74,7 @@ if (mat < 11024) {
                                 }
                             } else {
                                 if (mat < 10028) { // Modded Ores
+                                    emission = GLOWING_ORE_MULT * 1.20;
                                     #if defined GLOWING_ORE_MODDED && !defined VOXY_PATCH
                                         float epsilon = 0.00001;
                                         vec2 absMidCoordPosM = absMidCoordPos - epsilon;
@@ -88,10 +92,21 @@ if (mat < 11024) {
 
                                         vec3 colorDif = abs(avgBorderColor - color.rgb);
                                         emission = max(colorDif.r, max(colorDif.g, colorDif.b));
-                                        emission = pow2(emission * 2.5 - 0.15);
-
-                                        emission *= GLOWING_ORE_MULT;
+                                        emission = max(emission, pow2(emission * 2.5 - 0.15) * GLOWING_ORE_MULT);
                                         //color.rgb = avgBorderColor;
+                                    #endif
+                                    #ifdef GLOWING_ORE_MODDED
+                                        float veinMask = clamp(emission / max(GLOWING_ORE_MULT, 0.01), 0.0, 1.0);
+                                        float shimmerWave = 0.5 + 0.5 * sin(
+                                            (texCoord.x * 17.0 + texCoord.y * 13.0) + frameTimeCounter * 1.7
+                                            + dot(playerPos, vec3(0.31, 0.17, 0.27)));
+                                        float glint = pow(max(0.0, sin(
+                                            (texCoord.x * 0.76 + texCoord.y * 0.64) * 13.0
+                                            - frameTimeCounter * 1.15
+                                            + dot(playerPos, vec3(0.08, 0.11, 0.07)))), 10.0);
+                                        emission *= mix(0.78, 1.18, shimmerWave * LYCA_ORE_SHIMMER);
+                                        emission += glint * veinMask * LYCA_ORE_SHIMMER * 0.65;
+                                        color.rgb += color.rgb * glint * veinMask * LYCA_ORE_SHIMMER * 0.12;
                                     #endif
                                 }
                                 else /*if (mat < 10032)*/ { // Modded Light Sources

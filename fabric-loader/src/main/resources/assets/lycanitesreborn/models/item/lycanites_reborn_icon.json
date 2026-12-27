@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "lycanitesreborn:item/lycanites_reborn_icon"
+    "layer0": "lycanitesreborn:item/unholy_nightmares"
   },
   "overrides": [
     {
@@ -27,6 +27,138 @@
         "custom_model_data": 4
       },
       "model": "lycanitesreborn:item/footsteps"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "lycanitesreborn:item/closed_vessel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "lycanitesreborn:item/story/best_player"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "lycanitesreborn:item/story/flaying_whales"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "lycanitesreborn:item/story/holy_diver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "lycanitesreborn:item/story/golgotha"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "lycanitesreborn:item/story/on_the_way"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "lycanitesreborn:item/story/the_prayers"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "lycanitesreborn:item/story/come_to_bargain"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "lycanitesreborn:item/story/do_you_trust_tomorrow"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "lycanitesreborn:item/story/unholy_confessions"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "lycanitesreborn:item/story/over_and_over_again"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "lycanitesreborn:item/story/rewind_time"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "lycanitesreborn:item/story/the_final_gates"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "lycanitesreborn:item/story/in_the_end"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "lycanitesreborn:item/story/to_end_the_rapture"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "lycanitesreborn:item/story/you_want_a_war"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "lycanitesreborn:item/story/are_you_stronger"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "lycanitesreborn:item/story/behold_of_everything"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "lycanitesreborn:item/story/every_side_of_fire"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "lycanitesreborn:item/story/mein_herz_in_flammen"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "lycanitesreborn:item/story/a_starless_crown"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "lycanitesreborn:item/story/golgotha_hd"
     }
   ]
 }

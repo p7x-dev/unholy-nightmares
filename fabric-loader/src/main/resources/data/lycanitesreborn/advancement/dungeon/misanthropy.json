@@ -1,0 +1,10 @@
+{
+  "parent": "lycanitesreborn:dungeon/the_shooting_star",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "lycanitesreborn:shadow_ore" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.misanthropy.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.misanthropy.description" },
+    "frame": "challenge", "hidden": true
+  }
+}

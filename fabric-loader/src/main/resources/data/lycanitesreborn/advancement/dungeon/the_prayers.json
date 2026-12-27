@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/on_the_way",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 11
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "The Prayers or The Refugees?"
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.the_prayers"
+    }
+  }
+}

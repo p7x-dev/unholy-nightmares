@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/dear_god",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 6
+      }
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancement.lycanitesreborn.dungeon.dear_player.title"
+    },
+    "description": {
+      "translate": "advancement.lycanitesreborn.dungeon.dear_player.description"
+    }
+  }
+}

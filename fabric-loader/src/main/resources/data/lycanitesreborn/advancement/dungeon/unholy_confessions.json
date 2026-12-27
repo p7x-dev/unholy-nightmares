@@ -7,7 +7,10 @@
   },
   "display": {
     "icon": {
-      "id": "minecraft:echo_shard"
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 14
+      }
     },
     "title": {
       "translate": "advancement.lycanitesreborn.dungeon.unholy_confessions.title"

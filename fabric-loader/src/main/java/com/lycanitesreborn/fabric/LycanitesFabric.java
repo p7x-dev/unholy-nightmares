@@ -1,6 +1,7 @@
 package com.lycanitesreborn.fabric;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -46,6 +47,8 @@ public final class LycanitesFabric implements ModInitializer {
     public static final String MOD_ID = "lycanitesreborn";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     static {
+        VairanConfig.load();
+        BulkToolConfig.load();
         OreConfig.load();
         DungeonConfig.load();
     }
@@ -91,6 +94,10 @@ public final class LycanitesFabric implements ModInitializer {
         Identifier.of(MOD_ID, "elemental_staff"),
         new ElementalStaffItem(new Item.Settings())
     );
+    public static final Item BLACK_BOOK = Registry.register(Registries.ITEM,
+        Identifier.of(MOD_ID,"black_book"), new BlackBookItem());
+    public static final Item CLOSED_VESSEL = Registry.register(Registries.ITEM,
+        Identifier.of(MOD_ID,"closed_vessel"), new ClosedVessel());
     public static final Item KRAKEN_SCALE = Registry.register(Registries.ITEM,
         Identifier.of(MOD_ID, "kraken_scale"), new Item(new Item.Settings()));
     public static final Item SCULK_HEART = Registry.register(Registries.ITEM, Identifier.of(MOD_ID,"sculk_heart"), new Item(new Item.Settings()));
@@ -116,6 +123,14 @@ public final class LycanitesFabric implements ModInitializer {
         Identifier.of(MOD_ID, "soul_incubator"),
         new IncubatorBlock(Block.Settings.create().strength(3.0f).requiresTool())
     );
+    public static final Block SHOOTING_STAR = Registry.register(Registries.BLOCK,
+        Identifier.of(MOD_ID, "shooting_star"), new ShootingStarMachine(Block.Settings.copy(Blocks.IRON_BLOCK)
+            .strength(5.0f).requiresTool().luminance(state -> 9)));
+    public static final net.minecraft.block.entity.BlockEntityType<ShootingStarMachine.MachineEntity> SHOOTING_STAR_TYPE =
+        Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(MOD_ID, "shooting_star"),
+            net.minecraft.block.entity.BlockEntityType.Builder.create(ShootingStarMachine.MachineEntity::new, SHOOTING_STAR).build());
+    public static final Item SHOOTING_STAR_ITEM = Registry.register(Registries.ITEM,
+        Identifier.of(MOD_ID, "shooting_star"), new BlockItem(SHOOTING_STAR, new Item.Settings()));
     public static final Block SHADOW_ORE = Registry.register(Registries.BLOCK, Identifier.of(MOD_ID,"shadow_ore"),
         new Block(Block.Settings.copy(Blocks.DEEPSLATE_IRON_ORE).strength(4.5f).requiresTool().luminance(state -> 3)));
     public static final Item SHADOW_ORE_ITEM = registerBlockItem("shadow_ore", SHADOW_ORE);
@@ -145,13 +160,26 @@ public final class LycanitesFabric implements ModInitializer {
             .displayName(Text.translatable("itemGroup.lycanitesreborn.main"))
             .icon(() -> new ItemStack(TAB_ICON))
             .entries((context, entries) -> {
+                var items = new java.util.ArrayList<Item>();
                 for (Item item : Registries.ITEM) {
-                    if (item != TAB_ICON && MOD_ID.equals(Registries.ITEM.getId(item).getNamespace())) {
-                        entries.add(item);
-                    }
+                    if (item != TAB_ICON && MOD_ID.equals(Registries.ITEM.getId(item).getNamespace()))
+                        items.add(item);
                 }
+                // Place gear and ore blocks before the long list of spawn eggs.
+                items.sort(java.util.Comparator.comparingInt(LycanitesFabric::tabSection));
+                items.forEach(item -> entries.add(item));
             })
             .build());
+
+    private static int tabSection(Item item) {
+        if (item instanceof SpawnEggItem) return 6;
+        if (item instanceof SwordItem) return 0;
+        if (item instanceof ArmorItem) return 1;
+        if (item instanceof net.minecraft.item.MiningToolItem) return 2;
+        if (Registries.ITEM.getId(item).getPath().endsWith("_ore")) return 3;
+        if (item instanceof BlockItem) return 4;
+        return 5;
+    }
 
     private static Block registerFluidBlock(String name, net.minecraft.fluid.FlowableFluid fluid) {
         return Registry.register(Registries.BLOCK, Identifier.of(MOD_ID, name),
@@ -170,10 +198,26 @@ public final class LycanitesFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        BulkTools.register();
+        ShootingStarMachine.register();
         KrakenArmorEffects.register();
         DarkHealer.register();
         KrakenEncounter.register();
-        LOGGER.info("Loading Lycanites Reborn for Minecraft 1.21.1");
+        PalaceTrial.register();
+        BellkeeperArena.register();
+        VeilGate.register();
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server) -> {
+            var tab=server.getAdvancementLoader().get(Identifier.of(MOD_ID,"unholy_nightmares"));
+            var first=server.getAdvancementLoader().get(Identifier.of(MOD_ID,"strength_of_the_world"));
+            if (tab!=null && !handler.player.getAdvancementTracker().getProgress(tab).isDone())
+                handler.player.getAdvancementTracker().grantCriterion(tab,"arrived");
+            if (first!=null && !handler.player.getAdvancementTracker().getProgress(first).isDone())
+                handler.player.getAdvancementTracker().grantCriterion(first,"arrived");
+        });
+        VairanMemory.register();
+        VairanDreams.register();
+        StoryCutscene.register();
+        LOGGER.info("Loading Unholy Nightmares for Minecraft 1.21.1");
         RebornFoods.register();
         CreatureCatalog.register();
         FabricDefaultAttributeRegistry.register(SILEX, PathAwareEntity.createMobAttributes()
@@ -190,6 +234,10 @@ public final class LycanitesFabric implements ModInitializer {
         registerFluidFeatures("ooze", "has_ooze_pools");
         registerFluidFeatures("poison", "has_poison_pools");
         registerFluidFeatures("moglava", "has_moglava_pools");
+        Materials.register();
+        Equipment.register();
+        DungeonLord.register();
+        GolgothaTrials.register();
         ProceduralDungeons.register();
         VillageOutposts.register();
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(ctx -> OreConfig.shadow), GenerationStep.Feature.UNDERGROUND_ORES,

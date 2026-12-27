@@ -1165,3 +1165,7 @@ profile.LYCANITARY_PERFORMANCE=Lycanitary · performance
 
 profile.LYCA_ATMOSPHERIC=Lycanitary · Cinematic Atmosphere
 profile.LYCA_ULTRA_ATMOSPHERIC=Lycanitary · Ultra Atmosphere
+option.LYCA_REALM_EFFECTS=Boss Realm Atmosphere
+option.LYCA_REALM_EFFECTS.comment=Controls haze, embers, dust motes and slow spatial distortion in boss dimensions. Available with Lycanitary only.
+option.LYCA_ORE_SHIMMER=Unholy Nightmares Ore Shimmer
+option.LYCA_ORE_SHIMMER.comment=Controls the moving highlights and soft pulse on mod ore veins. Requires GLOWING_ORE_MODDED to be enabled.

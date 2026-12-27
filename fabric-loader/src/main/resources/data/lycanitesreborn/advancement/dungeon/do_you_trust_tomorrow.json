@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/one_step_closer",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 13
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "Do You Trust Tomorrow?"
+    },
+    "description": {
+      "translate": "trial.lycanitesreborn.desc.do_you_trust_tomorrow"
+    }
+  }
+}

@@ -1,10 +1,10 @@
-# Unholy Nightmares
+# Unholy Nightmares: You Belong Here
 
 [CurseForge description (English and Russian)](MOD_DESCRIPTION.md) · [Upgrade and ore configuration guide (Russian)](docs/UNHOLY_NIGHTMARES.md) · [Changelog](CHANGELOG.md)
 
 **Minecraft Java 1.21.1 · Fabric · Alpha** &nbsp; | &nbsp; [Русский](README.md)
 
-[Download](https://github.com/p7x-dev/lycanites-reborn/releases) · [Report a bug](https://github.com/p7x-dev/lycanites-reborn/issues) · [Feature status](PORTING_STATUS.md)
+[Download](https://github.com/p7x-dev/unholy-nightmares/releases) · [Report a bug](https://github.com/p7x-dev/unholy-nightmares/issues) · [Feature status](PORTING_STATUS.md)
 
 ![Unholy Nightmares · 140 creatures and story entities](blockbench/previews/unholy-nightmares.png)
 
@@ -24,6 +24,7 @@ Magma Silex swim through Nether lava. Void Aegis patrol End cities. Back home, a
 - **Equipment and food.** Summon a Spriggan, use the elemental staff for eight seconds of Strength and Fire Resistance, or try the soul incubator. There are 40 foods and 64 cooking recipes.
 - **The Shooting Star.** Place the machine to reveal nearby ore with a scanning laser, then give it an order to mine all nearby veins. It fires star-like beams while working and stores materials until you collect them. Automatic smelting is available in its interface.
 - **Pickaxe modes.** Hold a pickaxe and press `G` to cycle through Normal, Vein Mining, Auto Smelt and Vein & Smelt. Mine one million ore blocks with modded pickaxes or The Shooting Star to earn **Misanthropy?**.
+- **References that matter.** Music references hide in names, advancements and story clues. Can you find them all and put them to use in the game?
 - **Dungeons and discoveries.** While exploring, 3–5 floor towers can appear in the Overworld, Nether and End. Their look and enemies follow the dimension and broad biome family. An attached side wing can extend an Ancient City while leaving its original halls intact.
 - **Random structures and ores.** A hunter's shelter with a loot chest can appear on an open plot in a village. Three new ores generate in the Overworld, Nether and End. Each ore can be disabled in `config/unholy-nightmares/ores.json`.
 - **Exploration rewards.** Dungeons have themed floor chests and separate boss loot tables with unique items.
@@ -102,7 +103,7 @@ The Kraken reacts to hits. Only killing its 320 HP Heart ends the encounter. Whe
 ## Installation
 
 1. Install **Java 21** and [Fabric Loader](https://fabricmc.net/use/installer/) **0.16.10 or later** for Minecraft **1.21.1**.
-2. Download [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) and the `unholy-nightmares-fabric-….jar` from [Releases](https://github.com/p7x-dev/lycanites-reborn/releases). Alpha builds appear under **Pre-release**.
+2. Download [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) and the `unholy-nightmares-you-belong-here-fabric-….jar` from [Releases](https://github.com/p7x-dev/unholy-nightmares/releases). Alpha builds appear under **Pre-release**.
 3. Place both JARs in `mods` and launch Fabric. For multiplayer, install matching versions on the server and each client.
 
 **Alpha status.** Back up your world before updating. Some creatures are currently available only through spawn eggs in the Unholy Nightmares creative tab. Dungeon generation is experimental: biome variants are currently grouped, and a distinct dungeon for every biome plus a mini-boss on every floor are still unfinished. Taming, mounts, the bestiary and full classic dungeon generation also remain in development.

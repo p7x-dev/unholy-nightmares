@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/the_final_gates",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 19
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "To End the Rapture?"
+    },
+    "description": {
+      "translate": "trial.lycanitesreborn.desc.to_end_the_rapture"
+    }
+  }
+}

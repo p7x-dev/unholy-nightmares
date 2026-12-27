@@ -1,7 +1,10 @@
 package com.lycanitesreborn.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.entity.EntityType;
@@ -14,6 +17,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 
 public final class LycanitesFabricClient implements ClientModInitializer {
+    private static net.minecraft.client.option.KeyBinding infernalSmeltKey;
     private static void spiritTrail(Entity mob, boolean fire, double dx, double dy, double dz) {
         var world = mob.getWorld();
         var random = mob.getRandom();
@@ -42,23 +46,69 @@ public final class LycanitesFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!world.isClient || !world.getBlockState(hit.getBlockPos()).isOf(LycanitesFabric.SHOOTING_STAR))
+                return net.minecraft.util.ActionResult.PASS;
+            net.minecraft.client.MinecraftClient.getInstance().setScreen(new ShootingStarScreen(hit.getBlockPos()));
+            return net.minecraft.util.ActionResult.SUCCESS;
+        });
+        infernalSmeltKey = KeyBindingHelper.registerKeyBinding(new net.minecraft.client.option.KeyBinding(
+            "key.lycanitesreborn.toggle_infernal_smelt", net.minecraft.client.util.InputUtil.Type.KEYSYM,
+            org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.lycanitesreborn"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (infernalSmeltKey.wasPressed()) ClientPlayNetworking.send(new BulkTools.ToggleSmelt(true));
+        });
+        if (Boolean.getBoolean("unholy.verifyPack") && net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            var verified=new java.util.concurrent.atomic.AtomicBoolean();
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (client.getOverlay()!=null || client.currentScreen==null || !verified.compareAndSet(false,true)) return;
+                var atlas=client.getSpriteAtlas(net.minecraft.screen.PlayerScreenHandler.BLOCK_ATLAS_TEXTURE);
+                for (String id:new String[]{"minecraft:block/stone","minecraft:item/apple","minecraft:block/oak_log","minecraft:block/spruce_leaves","lycanitesreborn:item/closed_vessel","lycanitesreborn:block/tidal_crystal_ore"}) {
+                    var sprite=atlas.apply(Identifier.of(id)).getContents();
+                    if (sprite.getWidth()!=128 || sprite.getHeight()!=128) throw new IllegalStateException("Expected 128 pixels for "+id);
+                }
+                for (var block:java.util.List.of(Blocks.OAK_LOG,Blocks.STRIPPED_BIRCH_LOG,Blocks.CHERRY_WOOD,Blocks.WARPED_STEM)) {
+                    for (var state:block.getStateManager().getStates()) {
+                        var model=client.getBlockRenderManager().getModel(state);
+                        var quads=model.getQuads(state,null,net.minecraft.util.math.random.Random.create(1));
+                        if (quads.size()!=16) throw new IllegalStateException("Expected 16 bark facets on "+state+", got "+quads.size());
+                    }
+                }
+                for (var court:DungeonLord.Court.values()) {
+                    var mesh=new WildMesh(court.mesh,false);
+                    if (mesh.durations.isEmpty()) throw new IllegalStateException("No animations for "+court.id);
+                }
+                LycanitesFabric.LOGGER.info("Verified 128x sprites, round logs and four animated dungeon bosses");
+                client.scheduleStop();
+            });
+        }
+        HourkeeperRenderer.register();
+        EpilogueScreen.register();
+        StoryCutsceneScreen.register();
+        VairanDialogueScreen.register();
         LycanitaryInstaller.installIfIrisIsPresent();
+        var krakens=new java.util.HashSet<KrakenEntity>();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity,world) -> {
+            if (entity instanceof KrakenEntity kraken) krakens.add(kraken);
+        });
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD.register((entity,world) -> {
+            if (entity instanceof KrakenEntity kraken) krakens.remove(kraken);
+        });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> krakens.clear());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null || client.player == null || client.world.getTime() % 2 != 0) return;
-            // Particle effects never reach beyond 120 blocks (the Kraken suction radius).
-            // Query the nearby entity sections instead of scanning every loaded entity.
+            for (var kraken:krakens) {
+                if (kraken.getWorld()==client.world && kraken.isAlive() && !kraken.isInvisible()
+                        && kraken.squaredDistanceTo(client.player)<=14400 && kraken.age>=20)
+                    krakenSuctionParticles(client,kraken);
+            }
             var playerPos = client.player.getPos();
-            var nearby = new Box(playerPos, playerPos).expand(120);
-            for (Entity entity : client.world.getEntitiesByClass(Entity.class, nearby, Entity::isAlive)) {
+            var nearby = new Box(playerPos, playerPos).expand(32);
+            for (var entity : client.world.getEntitiesByClass(MobEntity.class,nearby,
+                    mob -> !(mob instanceof KrakenEntity) && mob.isAlive() && !mob.isInvisible()
+                        && mob.squaredDistanceTo(client.player)<=1024)) {
                 double dx = entity.getX() - entity.lastRenderX;
                 double dz = entity.getZ() - entity.lastRenderZ;
-                if (entity.isInvisible()) continue;
-                if (entity instanceof KrakenEntity kraken) {
-                    if (kraken.squaredDistanceTo(client.player) <= 14400 && kraken.age >= 20)
-                        krakenSuctionParticles(client, kraken);
-                    continue;
-                }
-                if (entity.squaredDistanceTo(client.player) > 1024) continue;
                 var species = CreatureCatalog.TYPES.get(entity.getType());
                 if (species != null && species.name().equals("naxiris")) {
                     NaxirisFlight.update(entity, dx, entity.getY() - entity.lastRenderY, dz);
@@ -69,7 +119,7 @@ public final class LycanitesFabricClient implements ClientModInitializer {
                     default -> false;
                 }) {
                     double dy = entity.getY() - entity.lastRenderY;
-                    if (dx * dx + dy * dy + dz * dz < .0009 || entity.squaredDistanceTo(client.player) > 1024) continue;
+                    if (dx * dx + dy * dy + dz * dz < .0009) continue;
                     var trail = switch (species.name()) {
                         case "nymph" -> entity.age % 6 == 0 ? ParticleTypes.CHERRY_LEAVES : ParticleTypes.GLOW;
                         case "pixen" -> ParticleTypes.ENCHANT;
@@ -418,10 +468,15 @@ public final class LycanitesFabricClient implements ClientModInitializer {
         }
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()
                 && Boolean.getBoolean("lycanites.verifyKraken")) KrakenSmoke.register();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()
+                && Boolean.getBoolean("unholy.showcase")) ShowcaseSmoke.register();
         register(LycanitesFabric.SPRIGGAN, "spriggan", "hover", 40, 0.4f);
         register(LycanitesFabric.GRUE, "grue", "lurk", 35, 0.5f);
         register(LycanitesFabric.SILEX, "silex", "swim", 15, 0.3f);
         register(KrakenEncounter.KRAKEN, "kraken_reborn", "kraken_reborn", "swim", 20, 0, false);
+        register(SealGuard.TYPE,"void_darkling","void_darkling","walk",22,.35f,false);
+        for (var court:DungeonLord.Court.values()) register(court.type,court.texture,court.mesh,"walk",court.height,1.1f,false);
+        EntityRendererRegistry.register(Bellkeeper.TYPE,BellkeeperRenderer::new);
         register(KrakenEncounter.HEART, "kraken_heart_reborn", "kraken_heart_reborn", "swim", 25, 1, false);
         CreatureCatalog.TYPES.forEach((type, spec) -> {
             String texture = spec.custom() ? spec.model() : spec.name();

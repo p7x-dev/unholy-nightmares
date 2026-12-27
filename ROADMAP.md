@@ -1,16 +1,16 @@
-# Lycanites Reborn roadmap
+# Unholy Nightmares roadmap
 
 This roadmap follows the requested phases. Entries move to complete only after implementation and verification.
 
 ## Current priorities
 
-1. Finish the animated Blockbench models for all creatures and variants.
-2. Implement the Kraken encounter and Wild Healer rescue.
-3. Add new drops and update the corresponding loot tables.
-4. Add new weapons and ores.
-5. Generate biome-specific structures and dungeons.
-6. Add a new dimension after core gameplay is stable.
-7. Test an optional shader for creatures, dropped items, world lighting and ores across mods.
+1. Review the Vairan dialogue and long-absence arc in game, including the sunset achievement and delayed servant arrival.
+2. Make catalog creatures spawn naturally using their authored dimension and biome rules, with conservative per-species spawn weights.
+3. Port taming, soul progression, pets, mounts and the bestiary as connected gameplay systems.
+4. Replace generic catalog combat with species-specific attacks and abilities; add the missing creature drops and connect them to loot tables.
+5. Finish original equipment and elemental staff progression, then balance recipes, encounters and dungeon rewards.
+6. Test procedural dungeons, village outposts, ancient-city additions and the Veil story path in fresh worlds and on a dedicated server.
+7. Resolve distribution rights before preparing a public release.
 
 ### Kraken encounter (implemented, in-game testing pending)
 
@@ -30,23 +30,22 @@ This roadmap follows the requested phases. Entries move to complete only after i
 ## Phase 1 — Awakening
 
 - [ ] Audit original source, assets, dependencies, and license.
-- [ ] Establish Fabric 1.21.1 and Java 21 build.
-- [ ] Port registration and common/client separation.
-- [ ] Port one original creature with its actual model and animations.
-- [ ] Verify client startup, world creation, and dedicated-server startup.
-- [ ] Document architecture and port status.
+- [x] Establish Fabric 1.21.1 metadata, registrations, common/client separation and CI build workflow.
+- [x] Port the creature catalog with Blockbench geometry and dedicated render paths.
+- [ ] Verify client startup, world creation and dedicated-server startup from a clean build.
+- [x] Document architecture and port status.
 
 ## Phase 2 — Resurrection
 
-- [ ] Port original creatures, variants, attributes, and spawn conditions.
+- [ ] Port original creatures, variants, attributes and all authored natural spawn conditions.
 - [ ] Port taming, pets, mounts, summoning, and soul progression.
 - [ ] Port bestiary and gradual creature discovery.
 - [ ] Port original equipment, equipment parts, consumables, and recipes.
-- [ ] Replace prototype geometry with creature-specific models and animations.
+- [ ] Replace generic creature behavior with species-specific attacks and abilities.
 
 ## Phase 3 — Beyond the Abyss
 
-- [ ] Port dungeons, structures, and existing world-generation mechanics.
+- [ ] Complete and verify dungeon variants, structures and existing world-generation mechanics.
 - [ ] Add the planned new creatures, materials, and modular dungeon pieces.
 
 ## Phase 4 — Arcane Evolution

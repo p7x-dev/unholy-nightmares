@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[2]
 jars = [f for f in (root / "build/libs").glob("*.jar") if not f.name.endswith("-sources.jar")]
-jar = max(jars, key=lambda f: f.stat().st_size)
+jar = max(jars, key=lambda f: f.stat().st_mtime_ns)
 assets = "assets/lycanitesreborn/"
 data = "data/lycanitesreborn/"
 
@@ -62,12 +62,18 @@ with ZipFile(jar) as archive:
             assert clip["animators"].keys() <= ids
         assert read(data + f"loot_table/entities/{mob}.json")["pools"]
     diver = read(data + "advancement/dungeon/holy_diver.json")
-    assert diver["parent"] == "lycanitesreborn:dungeon/root"
+    assert diver["parent"] == "lycanitesreborn:dungeon/flaying_whales"
+    assert read(data+"advancement/dungeon/flaying_whales.json")["parent"] == "lycanitesreborn:dungeon/root"
+    assert read(data+"advancement/dungeon/clossed_vexel.json")["display"]["icon"]["id"] == "lycanitesreborn:closed_vessel"
+    assert read(assets+"models/item/closed_vessel.json")["textures"]["layer0"] == "lycanitesreborn:item/closed_vessel"
+    assert archive.read(assets+"textures/item/closed_vessel.png").startswith(b"\x89PNG")
+    for lang in ("ru_ru", "en_us"):
+        strings=read(assets+f"lang/{lang}.json")
+        for key in ("story.lycanitesreborn.best_player", "item.lycanitesreborn.closed_vessel", "story.lycanitesreborn.daisy"):
+            assert strings[key], key
     for entry in ("observatory", "kraken", "sanctuary", "echo_vault", "foundry", "citadel"):
         commands = archive.read(data + f"function/dungeon/enter_{entry}.mcfunction").decode().splitlines()
-        assert ("advancement grant @s only lycanitesreborn:dungeon/holy_diver" in commands) == (
-            entry in {"observatory", "kraken"}
-        )
+        assert "advancement grant @s only lycanitesreborn:dungeon/holy_diver" not in commands
     for boss in ("kraken", "kraken_heart"):
         filename = f"{boss}_reborn.bbmodel"
         mesh = read(assets + "models/wild/" + filename)
@@ -80,21 +86,37 @@ with ZipFile(jar) as archive:
         assert {a["name"].split(".")[-1] for a in mesh["animations"]} >= {"idle","emerge","attack","hurt","swim"}
         for clip in mesh["animations"]:
             assert set(clip["animators"]) == {g["uuid"] for g in groups}
-    assert read(data+"dimension/kraken_interior.json")["type"] == "lycanitesreborn:kraken_interior"
+    interior = read(data + "dimension/kraken_interior.json")
+    assert interior["type"] == "lycanitesreborn:kraken_interior"
+    assert interior["generator"]["settings"]["structure_overrides"] == []
+    salts = set()
+    for realm in ("overworld", "nether", "end"):
+        name = f"procedural_{realm}"
+        structure_set = read(data + f"worldgen/structure_set/{name}.json")
+        assert structure_set["structures"] == [{"structure": f"lycanitesreborn:{name}", "weight": 1}], name
+        placement = structure_set["placement"]
+        assert placement["type"] == "minecraft:random_spread", name
+        assert (placement["spacing"], placement["separation"]) == (10, 4), name
+        assert placement["salt"] not in salts, name
+        salts.add(placement["salt"])
     assert read(data+"dimension_type/kraken_interior.json")["height"] >= 80
     for goal, parent in (("to_die_for","holy_diver"), ("one_step_closer","to_die_for"),
                          ("unholy_confessions","holy_diver")):
         advancement = read(data + f"advancement/dungeon/{goal}.json")
         assert advancement["parent"] == "lycanitesreborn:dungeon/" + parent
         assert "earned" in advancement["criteria"]
+    hourkeeper = read(assets+"models/wild/hourkeeper.bbmodel")
+    assert {a["name"] for a in hourkeeper["animations"]} == {"idle","rewind"}
+    assert archive.read(assets+"textures/entity/hourkeeper.png").startswith(b"\x89PNG")
+    assert read(data+"advancement/dungeon/to_end_the_rapture.json")["parent"] == "lycanitesreborn:dungeon/the_final_gates"
     catalog = read("lycanites-creatures.json")
     names = {row["name"] for row in catalog}
     bestiary = read(data + "bestiary/entries.json")["entries"]
     bestiary_by_id = {entry["id"]: entry for entry in bestiary}
-    assert set(bestiary_by_id) == names | {"kraken", "kraken_heart"}
+    assert set(bestiary_by_id) == names | {"bellkeeper", "kraken", "kraken_heart"}
     assert all(entry["displayName"] and entry["displayNameRu"]
                and entry["description"] and entry["descriptionRu"] for entry in bestiary)
-    variants = {"void_darkling", "void_aegis", "void_morock", "void_vapula",
+    variants = {"sporebell", "void_darkling", "void_aegis", "void_morock", "void_vapula",
                 "lava_jengu", "nether_spriggan", "magma_silex"}
     assert variants <= names, variants - names
     assert len(names) == len(catalog) == 121 + len(variants)
@@ -162,6 +184,63 @@ with ZipFile(jar) as archive:
         assert archive.read(assets + f"textures/entity/{texture}.png").startswith(b"\x89PNG")
         attached = {c for g in walk(mesh["outliner"][0]) for c in g["children"] if isinstance(c, str)}
         assert attached and attached == {e["uuid"] for e in mesh["elements"]}, name
+    metadata = read("fabric.mod.json")
+    assert "fabric-gametest" not in metadata["entrypoints"]
+    assert "data/minecraft/worldgen/world_preset/flat.json" not in archive.namelist()
+    assert not any(name.endswith("/VeilGameTest.class") for name in archive.namelist())
+    veil = read(data + "dimension/veil.json")
+    assert veil["type"] == "lycanitesreborn:veil"
+    assert read(data + "dimension_type/veil.json")["height"] == 256
+    source = veil["generator"]["biome_source"]
+    biomes = {entry["biome"] for entry in source["biomes"]}
+    assert biomes == {"lycanitesreborn:violet_reach", "lycanitesreborn:ashen_drift"}
+    for biome in biomes:
+        name = biome.split(":")[1]
+        mobs = read(data + f"worldgen/biome/{name}.json")["spawners"]["monster"]
+        assert any(mob["type"] == "lycanitesreborn:void_aegis" for mob in mobs)
+        assert any(mob["type"] == "lycanitesreborn:void_morock" for mob in mobs) == (name == "ashen_drift")
+    assert metadata["name"] == "Unholy Nightmares: You Belong Here"
+    for ore in ("shadow_ore", "ember_ore", "end_ore"):
+        texture = assets + f"textures/block/{ore}.png"
+        pixels = archive.read(texture)
+        assert pixels == (root/"src/main/resources"/texture).read_bytes()
+        assert pixels[16:24] == bytes.fromhex("0000001000000010") and pixels[25] == 2, ore
+        assert read(assets+f"models/block/{ore}.json")["textures"]["all"] == "lycanitesreborn:block/"+ore
+    assert read(assets+"models/item/lycanites_reborn_icon.json")["textures"]["layer0"] == "lycanitesreborn:item/unholy_nightmares"
+    for lang in ("ru_ru","en_us"):
+        group_name = read(assets+f"lang/{lang}.json")["itemGroup.lycanitesreborn.main"]
+        assert isinstance(group_name, str) and group_name.strip()
+    assert archive.read(metadata["icon"]).startswith(b"\x89PNG")
+    materials = read("unholy-materials.json")
+    veil_ores = {name for name, spec in materials.items() if spec["realm"] == "veil"}
+    assert veil_ores == {"void_ore","abyssal_ore","oblivion_crystal_ore","nightmare_ore"}
+    for ore in veil_ores:
+        assert set(read(data + f"tags/worldgen/biome/{ore}.json")["values"]) == biomes
+    items.update(materials)
+    equipment = read("unholy-equipment.json")
+    assert len(set(equipment)) == len(equipment) == 63
+    sprites = set()
+    for name in equipment + [name for name, spec in materials.items() if not spec["block"]]:
+        icon = archive.read(assets + f"textures/item/{name}.png")
+        assert icon[16:24] == bytes.fromhex("0000004000000040") and icon[25] == 6, name
+        if name in equipment:
+            assert icon not in sprites, name
+            sprites.add(icon)
+    for name in equipment:
+        recipe = read(data + f"recipe/{name}.json")
+        assert recipe["result"]["id"] == "lycanitesreborn:" + name
+        assert set("".join(recipe["pattern"])) - {" "} == set(recipe["key"])
+        for ingredient in recipe["key"].values():
+            item = ingredient["item"]
+            assert item=="minecraft:stick" or item.removeprefix("lycanitesreborn:") in materials, item
+        assert archive.read(assets + f"textures/item/{name}.png").startswith(b"\x89PNG")
+    items.update(equipment)
+    for item, spec in materials.items():
+        if spec["block"]:
+            assert read(data + f"loot_table/blocks/{item}.json")["pools"]
+        if spec["realm"]:
+            assert read(data + f"worldgen/placed_feature/{item}.json")["feature"] == "lycanitesreborn:" + item
+            assert read(data + f"worldgen/configured_feature/{item}.json")["config"]["size"] > 0
     items.update(d["name"] for d in read("lycanites-foods.json"))
     for item in items:
         item_model = read(assets + f"models/item/{item}.json")

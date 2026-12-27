@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/come_to_bargain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 16
+      }
+    },
+    "frame": "challenge",
+    "title": {
+      "text": "It’s Almost Easy?"
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.almost_easy"
+    }
+  }
+}

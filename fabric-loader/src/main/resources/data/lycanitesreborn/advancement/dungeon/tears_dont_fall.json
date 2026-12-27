@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:strength_of_the_world",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "lycanitesreborn:kraken_core" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.tears_dont_fall.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.tears_dont_fall.description" },
+    "hidden": true,
+    "frame": "challenge"
+  }
+}

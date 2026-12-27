@@ -1,0 +1,12 @@
+{
+  "parent": "lycanitesreborn:dungeon/coming_home",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:echo_shard" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.a_new_end.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.a_new_end.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

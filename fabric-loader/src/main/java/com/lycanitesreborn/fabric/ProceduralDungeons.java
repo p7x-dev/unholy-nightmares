@@ -64,12 +64,36 @@ final class ProceduralDungeons extends Structure {
             (StructurePieceType.Simple) DungeonPiece::new);
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof net.minecraft.server.network.ServerPlayerEntity player) {
+                recordAttempt(player,player.getBlockPos(),false);
+                return;
+            }
             if (!(entity instanceof PathAwareEntity boss) || !boss.getCommandTags().contains("lc.random.boss")) return;
             if (!(boss.getWorld() instanceof net.minecraft.server.world.ServerWorld world)) return;
             String table = world.getRegistryKey() == World.END ? "bosses/procedural_end"
                 : world.getRegistryKey() == World.NETHER ? "bosses/procedural_nether" : "bosses/procedural_overworld";
             DungeonLoot.drop(world, boss, source, table);
+            if (source.getAttacker() instanceof net.minecraft.server.network.ServerPlayerEntity player)
+                recordAttempt(player,boss.getBlockPos(),true);
         });
+    }
+
+    private static void recordAttempt(net.minecraft.server.network.ServerPlayerEntity player, BlockPos pos, boolean won) {
+        var world=player.getServerWorld();
+        var start=world.getStructureAccessor().getStructureContaining(pos,entry -> entry.value() instanceof ProceduralDungeons);
+        if (!start.hasChildren()) return;
+        var state=KrakenState.get(world.getServer());
+        String key="Dungeon."+world.getRegistryKey().getValue()+"."+start.getPos().toLong()+"."+player.getUuid();
+        int deaths=state.data.getInt(key);
+        if (deaths<0) return;
+        if (won) {
+            if (deaths>=5) KrakenEncounter.grant(player,"stand_alone");
+            state.data.putInt(key,-1);
+        } else {
+            if (deaths==4) KrakenEncounter.grant(player,"good_day");
+            state.data.putInt(key,deaths+1);
+        }
+        state.markDirty();
     }
 
     private static Identifier id(String path) { return Identifier.of(LycanitesFabric.MOD_ID, path); }
@@ -81,16 +105,17 @@ final class ProceduralDungeons extends Structure {
         int z = chunk.getStartZ() + 8;
         int surfaceY = context.chunkGenerator().getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG,
             context.world(), context.noiseConfig());
-        String biome = context.biomeSource().getBiome(x >> 2, surfaceY >> 2, z >> 2,
-            context.noiseConfig().getMultiNoiseSampler()).getKey()
-            .map(key -> key.getValue().getPath()).orElse("plains");
+        String heightmapBiome = biomePath(context, x, surfaceY, z);
+        boolean netherDimension = isNetherBiome(heightmapBiome);
+        if (netherDimension) {
+            surfaceY = netherSurfaceY(context, x, z);
+            if (surfaceY == Integer.MIN_VALUE) return Optional.empty();
+        }
+        String biome = netherDimension ? biomePath(context, x, surfaceY, z) : heightmapBiome;
         float roll = context.random().nextFloat();
         boolean jungle = biome.contains("jungle");
         boolean ocean = biome.contains("ocean");
-        boolean nether = switch (biome) {
-            case "nether_wastes", "soul_sand_valley", "crimson_forest", "warped_forest", "basalt_deltas" -> true;
-            default -> false;
-        };
+        boolean nether = isNetherBiome(biome);
         boolean end = biome.equals("the_end") || biome.startsWith("end_");
         int y = ocean
             ? context.chunkGenerator().getHeightInGround(x, z, Heightmap.Type.OCEAN_FLOOR_WG,
@@ -103,8 +128,9 @@ final class ProceduralDungeons extends Structure {
         else if (jungle && roll < 0.35f) style = 2; // Jungle house with a buried dungeon.
         else {
             float adjusted = jungle ? (roll - 0.35f) / 0.65f : roll;
-            style = adjusted < .14f ? 9 : adjusted < .36f ? 6
-                : adjusted < .64f ? 1 : adjusted < .80f ? 3 : 0;
+            style = adjusted < .10f ? 9 : adjusted < .24f ? 6
+                : adjusted < .43f ? 1 : adjusted < .55f ? 3 : adjusted < .70f ? 0
+                : adjusted < .80f ? 10 : adjusted < .90f ? 11 : 12;
             // Lore outpost, catacomb, tower, shrine, or classic multi-room dungeon.
         }
 
@@ -112,8 +138,10 @@ final class ProceduralDungeons extends Structure {
         int base = y;
         Heightmap.Type surfaceType = ocean ? Heightmap.Type.OCEAN_FLOOR_WG : Heightmap.Type.WORLD_SURFACE_WG;
         for (int dx : new int[]{-8, 0, 8}) for (int dz : new int[]{-8, 0, 8}) {
-            int sampleY = context.chunkGenerator().getHeightInGround(x + dx, z + dz,
-                surfaceType, context.world(), context.noiseConfig());
+            int sampleY = netherDimension ? netherSurfaceY(context, x + dx, z + dz)
+                : context.chunkGenerator().getHeightInGround(x + dx, z + dz,
+                    surfaceType, context.world(), context.noiseConfig());
+            if (sampleY == Integer.MIN_VALUE) return Optional.empty();
             int allowedSlope = nether || end ? 24 : (style == 1 || style == 2) ? 6 : 12;
             if (Math.abs(sampleY - base) > allowedSlope) return Optional.empty();
         }
@@ -122,14 +150,48 @@ final class ProceduralDungeons extends Structure {
         BlockPos origin = new BlockPos(x, y, z);
         int depth = floors * 7 + 7;
         BlockBox bounds = style == 1
-            ? new BlockBox(x - 10, y - 2, z - 15, x + 10, y + floors * 7 + 3, z + 10)
+            ? new BlockBox(x - 12, y - 2, z - 17, x + 12, y + floors * 7 + 8, z + 12)
             : style == 2
                 ? new BlockBox(x - 40, y - depth, z - 40, x + 40, y + 9, z + 40)
             : style == 3
                     ? new BlockBox(x - 8, y - 2, z - 8, x + 8, y + 8, z + 8)
-                    : new BlockBox(x - 40, y - depth, z - 40, x + 40, y + 6, z + 40);
+                    : new BlockBox(x - 40, y - depth, z - 40, x + 40, y + 10, z + 40);
         return Optional.of(new StructurePosition(origin,
             collector -> collector.addPiece(new DungeonPiece(bounds, origin, floors, seed, biome, style))));
+    }
+
+    private static String biomePath(Context context, int x, int y, int z) {
+        return context.biomeSource().getBiome(x >> 2, y >> 2, z >> 2,
+            context.noiseConfig().getMultiNoiseSampler()).getKey()
+            .map(key -> key.getValue().getPath()).orElse("plains");
+    }
+
+    private static boolean isNetherBiome(String biome) {
+        return switch (biome) {
+            case "nether_wastes", "soul_sand_valley", "crimson_forest", "warped_forest", "basalt_deltas" -> true;
+            default -> false;
+        };
+    }
+
+    /** The Nether surface heightmap selects the bedrock ceiling; choose an open, walkable shelf below it. */
+    private static int netherSurfaceY(Context context, int x, int z) {
+        var column = context.chunkGenerator().getColumnSample(x, z, context.world(), context.noiseConfig());
+        int top = Math.min(110, context.world().getTopY() - 13);
+        int bottom = Math.max(32, context.world().getBottomY() + 1);
+        for (int y = top; y >= bottom; y--) {
+            var state = column.getState(y);
+            if (state.isAir() || state.isOf(Blocks.BEDROCK) || !state.getFluidState().isEmpty()
+                    || !state.isSolid()) continue;
+            boolean clearHeadroom = true;
+            for (int dy = 1; dy <= 12; dy++) {
+                if (!column.getState(y + dy).isAir()) {
+                    clearHeadroom = false;
+                    break;
+                }
+            }
+            if (clearHeadroom) return y + 1;
+        }
+        return Integer.MIN_VALUE;
     }
 
     @Override public StructureType<?> getType() { return TYPE; }
@@ -180,6 +242,10 @@ final class ProceduralDungeons extends Structure {
                 .getStructureReferences().keySet().stream()
                 .anyMatch(structure -> !(structure instanceof ProceduralDungeons));
             if (overlapsVanillaStructure) return;
+            generateContents(world, chunkBox);
+        }
+
+        private void generateContents(StructureWorldAccess world, BlockBox chunkBox) {
             Random random = Random.create(seed);
             Palette palette = palette(world.toServerWorld().getRegistryKey(), biome);
             if (style == 3) {
@@ -191,7 +257,8 @@ final class ProceduralDungeons extends Structure {
             List<Set<Room>> layouts = new ArrayList<>();
             for (int level = 0; level < floors; level++)
                 layouts.add(tower ? Set.of(new Room(0, 0)) : makeLayout(random));
-            if (style == 4) buildUnderwaterEntrance(world, chunkBox, palette);
+            if (style>=10 && style<=12) buildCourt(world,chunkBox);
+            else if (style == 4) buildUnderwaterEntrance(world, chunkBox, palette);
             else if (style == 5) buildAbyssalObservatory(world, chunkBox, palette);
             else if (style == 6) buildCatacombEntrance(world, chunkBox, palette);
             else if (style == 7) buildNetherReliquary(world, chunkBox, palette);
@@ -200,6 +267,8 @@ final class ProceduralDungeons extends Structure {
             else if (tower) buildTowerEntrance(world, chunkBox, palette);
             else if (house) buildJungleHouse(world, chunkBox, palette);
             else buildEntrance(world, chunkBox, palette);
+            if (style<10 && !tower && !house && style != 3 && style != 4 && style != 5 && style != 7 && style != 8)
+                addRuinedGatePylons(world, chunkBox, palette);
             for (int level = 0; level < floors; level++) {
                 int y = tower ? level * 7 : -(level + 1) * 7;
                 Set<Room> rooms = layouts.get(level);
@@ -216,6 +285,21 @@ final class ProceduralDungeons extends Structure {
         private Set<Room> makeLayout(Random random) {
             Set<Room> rooms = new HashSet<>();
             rooms.add(new Room(0, 0));
+            if (style>=10 && style<=12) {
+                // A loop around the furnace, a branching root and a four-armed ice gallery.
+                int[][] plan=switch(style) {
+                    case 10 -> new int[][]{{0,-1},{1,-1},{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1}};
+                    case 11 -> new int[][]{{0,-1},{0,-2},{1,-1},{1,-2},{-1,0},{-2,0},{-1,1}};
+                    default -> new int[][]{{-1,0},{-2,0},{1,0},{2,0},{0,-1},{0,1}};
+                };
+                int turn=random.nextInt(4);
+                for (var at:plan) {
+                    int x=at[0],z=at[1];
+                    for (int j=0;j<turn;j++) { int old=x; x=-z; z=old; }
+                    rooms.add(new Room(x,z));
+                }
+                return rooms;
+            }
             int target = 4 + random.nextInt(4);
             while (rooms.size() < target) {
                 List<Room> frontier = new ArrayList<>();
@@ -227,6 +311,43 @@ final class ProceduralDungeons extends Structure {
                 rooms.add(frontier.get(random.nextInt(frontier.size())));
             }
             return rooms;
+        }
+
+        private void buildCourt(StructureWorldAccess world,BlockBox box) {
+            if (!overlaps(box,0,0,7)) return;
+            Block stone=style==10?Blocks.POLISHED_BLACKSTONE_BRICKS:style==11?Blocks.MOSSY_STONE_BRICKS:Blocks.PACKED_ICE;
+            Block trim=style==10?Blocks.RED_NETHER_BRICKS:style==11?Blocks.DARK_OAK_LOG:Blocks.QUARTZ_BRICKS;
+            for (int x=-7;x<=7;x++) for (int z=-7;z<=7;z++) {
+                int edge=Math.max(Math.abs(x),Math.abs(z));
+                int side=Math.min(Math.abs(x),Math.abs(z));
+                if (edge+side>12) continue;
+                for (int h=0;h<=10;h++) {
+                    Block block=h==0 ? (side<=1 || edge==6 ? trim : stone) : Blocks.AIR;
+                    if (h>0 && style==10) {
+                        // Four tapering kiln chimneys, linked by a broken parapet.
+                        int dx=Math.abs(Math.abs(x)-4), dz=Math.abs(Math.abs(z)-4);
+                        if (dx<=1 && dz<=1 && h<=(z>0?9:6))
+                            block=dx+dz==0?Blocks.AIR:h%3==0?trim:stone;
+                        if (dx+dz==0 && h==1) block=Blocks.CAMPFIRE;
+                        if (edge==7 && side>1 && h<=2) block=stone;
+                        if (edge==6 && side==0 && h==1) block=Blocks.SHROOMLIGHT;
+                    } else if (h>0 && style==11) {
+                        // The roots meet in two vaulted arches above the stairs.
+                        if (Math.abs(z)==4 && (Math.abs(x)==5 && h<=4 || h==8-Math.abs(x) && Math.abs(x)<=4)) block=trim;
+                        if (Math.abs(z)==4 && h==7 && x==0) block=Blocks.OCHRE_FROGLIGHT;
+                        if (edge==6 && side>=2 && h<=2) block=Blocks.AZALEA_LEAVES;
+                        if (edge==5 && side>=3 && h==1 && block==Blocks.AIR) block=Blocks.MOSSY_COBBLESTONE;
+                    } else if (h>0) {
+                        // Faceted ice spires surround an open observatory.
+                        int r=x*x+z*z;
+                        if (r>=25 && r<=37 && side>=2 && h<=Math.max(1,10-Math.abs(x*z)%8))
+                            block=h%4==0?Blocks.BLUE_ICE:stone;
+                        if (edge==4 && side==0 && h==1) block=Blocks.SEA_LANTERN;
+                        if (edge==3 && side==3 && h<=4) block=h==4?Blocks.SEA_LANTERN:trim;
+                    }
+                    set(world,box,origin.add(x,h,z),block.getDefaultState());
+                }
+            }
         }
 
         private void buildEntrance(StructureWorldAccess world, BlockBox box, Palette p) {
@@ -300,6 +421,25 @@ final class ProceduralDungeons extends Structure {
             }
             for (BlockPos rubble : new BlockPos[]{origin.add(-5, 0, -12), origin.add(5, 0, -10), origin.add(-4, 0, -6), origin.add(4, 0, -6)})
                 set(world, box, rubble, p.trim.getDefaultState());
+        }
+
+        private void addRuinedGatePylons(StructureWorldAccess world, BlockBox box, Palette p) {
+            // These paired silhouettes are visible above scrub and low forest canopy,
+            // and frame the open stair without turning the entrance into a wall.
+            for (int side : new int[]{-10, 10}) {
+                int height = side < 0 ? 8 : 7;
+                for (int y = 0; y <= height; y++) {
+                    set(world, box, origin.add(side, y, -6), (y == 0 || y == height)
+                        ? p.trim.getDefaultState() : p.wall.getDefaultState());
+                    if (y >= 2 && y <= height - 2)
+                        set(world, box, origin.add(side, y, -5), p.wall.getDefaultState());
+                }
+                set(world, box, origin.add(side, height + 1, -6), Blocks.LANTERN.getDefaultState());
+                set(world, box, origin.add(side + Integer.signum(side), 0, -6), p.floor.getDefaultState());
+            }
+            for (int z = -13; z <= -7; z++) for (int x = -1; x <= 1; x++)
+                set(world, box, origin.add(x, 0, z), Math.floorMod(z + x, 5) == 0
+                    ? p.trim.getDefaultState() : p.floor.getDefaultState());
         }
 
         private void buildUnderwaterEntrance(StructureWorldAccess world, BlockBox box, Palette p) {
@@ -571,16 +711,33 @@ final class ProceduralDungeons extends Structure {
             }
             for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
                 set(world, box, origin.add(sx * 7, floors * 7, sz * 7), p.trim.getDefaultState());
+            // Four capped corner spires make the tower read clearly from a distance.
+            for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
+                int x = sx * 7, z = sz * 7;
+                for (int h = 0; h <= 4; h++)
+                    set(world, box, origin.add(x, floors * 7 + h, z), h == 4
+                        ? Blocks.LANTERN.getDefaultState() : (h % 2 == 0 ? p.trim : p.wall).getDefaultState());
+                set(world, box, origin.add(x + sx, floors * 7, z), p.trim.getDefaultState());
+            }
         }
 
         private void addTowerStairwell(StructureWorldAccess world, BlockBox box, Palette p) {
             buildSpiralStairs(world, box, p, true);
         }
 
+        private boolean overlaps(BlockBox box,int cx,int cz,int extent) {
+            int x=origin.getX()+cx, z=origin.getZ()+cz;
+            return x+extent>=box.getMinX() && x-extent<=box.getMaxX()
+                && z+extent>=box.getMinZ() && z-extent<=box.getMaxZ();
+        }
+
         private void buildRoom(StructureWorldAccess world, BlockBox box, Palette p, Room room, int level,
                                Set<Room> rooms, int floor, boolean tower) {
             int cx = room.x * 14, cz = room.z * 14, y = level;
-            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) for (int h = 0; h <= 5; h++) {
+            if (!overlaps(box,cx,cz,floor==0 && cx==0 && cz==0?10:6)) return;
+            int x0=Math.max(-6,box.getMinX()-origin.getX()-cx), x1=Math.min(6,box.getMaxX()-origin.getX()-cx);
+            int z0=Math.max(-6,box.getMinZ()-origin.getZ()-cz), z1=Math.min(6,box.getMaxZ()-origin.getZ()-cz);
+            for (int x=x0;x<=x1;x++) for (int z=z0;z<=z1;z++) for (int h=0;h<=5;h++) {
                 boolean edge = Math.abs(x) == 6 || Math.abs(z) == 6 || h == 5;
                 boolean shaft = room.x == 0 && room.z == 0 && Math.abs(x) <= 1 && Math.abs(z) <= 1;
                 Block block = edge ? p.wall : h == 0 && !shaft ? p.floor : Blocks.AIR;
@@ -596,10 +753,16 @@ final class ProceduralDungeons extends Structure {
                     block = p.trim;
                 set(world, box, origin.add(cx + x, y + h, cz + z), block.getDefaultState());
             }
+            if (style>=10 && style<=12) {
+                var inlay=style==10?Blocks.MAGMA_BLOCK:style==11?Blocks.MOSS_BLOCK:Blocks.BLUE_ICE;
+                var lamp=style==10?Blocks.SHROOMLIGHT:style==11?Blocks.VERDANT_FROGLIGHT:Blocks.SEA_LANTERN;
+                for (int sx:new int[]{-1,1}) for (int sz:new int[]{-1,1}) {
+                    set(world,box,origin.add(cx+sx*4,y+5,cz+sz*4),lamp.getDefaultState());
+                    for (int k=2;k<=4;k++) set(world,box,origin.add(cx+sx*k,y,cz+sz*4),inlay.getDefaultState());
+                }
+            }
             for (int x : new int[]{-6,6}) for (int z : new int[]{-6,6})
                 for (int h = 1; h <= 4; h++) set(world, box, origin.add(cx+x,y+h,cz+z), p.trim.getDefaultState());
-            if (room.x == 0 && room.z == 0) for (int h = 0; h < 5; h++)
-                set(world, box, origin.add(0, y+h, 0), Blocks.SCAFFOLDING.getDefaultState());
             if (floor == 0 && room.x == 0 && room.z == 0)
                 for (int step = 1; step <= 4; step++) set(world, box, origin.add(0, 0, -6-step), p.floor.getDefaultState());
         }
@@ -620,6 +783,7 @@ final class ProceduralDungeons extends Structure {
         }
 
         private void buildSpiralStairs(StructureWorldAccess world, BlockBox box, Palette p, boolean upward) {
+            if (!overlaps(box,0,0,1)) return;
             int height = floors * 7;
             int baseY = upward ? 0 : (style == 0 || style == 9 || style == 6 ? -3 : 0);
             int firstPath = upward || (style != 0 && style != 6 && style != 9) ? 0 : style == 6 ? 0 : 4;
@@ -680,7 +844,13 @@ final class ProceduralDungeons extends Structure {
             if (level < floors - 1) {
                 spawn(world, box, origin.add(0, y + 1, 5), choose(random, p.mobs, true), "lc.random.miniboss." + level);
             } else {
-                spawn(world, box, origin.add(0, y + 1, 5), p.boss, "lc.random.boss");
+                String boss=switch(style) {
+                    case 10 -> DungeonLord.Court.ASH.id;
+                    case 11 -> DungeonLord.Court.THORN.id;
+                    case 12 -> DungeonLord.Court.FROST.id;
+                    default -> p.boss;
+                };
+                spawn(world,box,origin.add(0,y+1,style>=10?4:5),boss,"lc.random.boss");
             }
         }
 
@@ -727,8 +897,9 @@ final class ProceduralDungeons extends Structure {
             var dimensions = type.getDimensions();
             if (dimensions.width() > 2.2f || dimensions.height() > 4.0f) return;
             if (!(type.create(world.toServerWorld()) instanceof PathAwareEntity entity)) return;
-            entity.refreshPositionAndAngles(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
-            if (!world.getBlockState(pos.down()).isSolidBlock(world, pos.down()) || !world.isSpaceEmpty(entity)) return;
+            BlockPos safe = DungeonConfig.safeSpawnPosition(world, pos, entity, 2);
+            if (safe == null || !box.contains(safe)) return;
+            entity.refreshPositionAndAngles(safe.getX() + .5, safe.getY(), safe.getZ() + .5, 0, 0);
             entity.initialize(world, world.getLocalDifficulty(pos), SpawnReason.STRUCTURE, null);
             entity.setPersistent();
             entity.addCommandTag(tag);
@@ -744,11 +915,40 @@ final class ProceduralDungeons extends Structure {
         }
     }
 
+    /** Builds a real dungeon piece for the opt-in visual catalog without relying on random structure placement. */
+    static void buildShowcase(StructureWorldAccess world, BlockPos origin, int style, int floors, String biome) {
+        var box = new BlockBox(origin.getX()-64, origin.getY()-80, origin.getZ()-64,
+            origin.getX()+64, origin.getY()+40, origin.getZ()+64);
+        new DungeonPiece(box, origin, floors, 90121L + style, biome, style).generateContents(world, box);
+    }
+
     private static Palette palette(RegistryKey<World> dimension, String biome) {
         if (dimension == World.END) return new Palette(Blocks.PURPUR_BLOCK, Blocks.END_STONE_BRICKS, Blocks.PURPUR_PILLAR,
             new String[]{"lycanitesreborn:void_aegis","lycanitesreborn:grue","minecraft:endermite","minecraft:silverfish"}, "apollyon");
         if (dimension == World.NETHER) return new Palette(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS,
             new String[]{"lycanitesreborn:cinder","lycanitesreborn:nether_spriggan","minecraft:magma_cube","minecraft:zombified_piglin"}, "behemophet");
+        // Biomes O' Plenty uses ordinary biome keys, so this remains optional and
+        // works without a compile-time dependency on its classes.
+        if (biome.equals("bayou") || biome.equals("bog") || biome.equals("marsh")
+                || biome.equals("muskeg") || biome.equals("wetland") || biome.equals("floodplain"))
+            return new Palette(Blocks.MUD_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK,
+                new String[]{"lycanitesreborn:aspid","lycanitesreborn:chupacabra","lycanitesreborn:spriggan","minecraft:witch","minecraft:spider"}, "shade");
+        if (biome.contains("snowy") || biome.contains("snowblossom") || biome.equals("tundra")
+                || biome.equals("auroral_garden") || biome.equals("wintry_origin_valley"))
+            return new Palette(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.ICE,
+                new String[]{"lycanitesreborn:wraith","lycanitesreborn:grue","lycanitesreborn:aspid","minecraft:stray","minecraft:skeleton"}, "vorach");
+        if (biome.contains("volcanic") || biome.equals("volcano"))
+            return new Palette(Blocks.BLACKSTONE, Blocks.POLISHED_BASALT, Blocks.BASALT,
+                new String[]{"lycanitesreborn:cinder","lycanitesreborn:nether_spriggan","minecraft:magma_cube","minecraft:blaze"}, "behemophet");
+        if (biome.contains("wasteland") || biome.equals("dryland") || biome.equals("cold_desert")
+                || biome.equals("scrubland") || biome.equals("dune_beach"))
+            return new Palette(Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CHISELED_SANDSTONE,
+                new String[]{"lycanitesreborn:aspid","lycanitesreborn:maug","lycanitesreborn:grue","minecraft:husk","minecraft:stray"}, "troll");
+        if (biome.contains("coniferous") || biome.contains("fir_clearing") || biome.contains("redwood")
+                || biome.contains("maple_woods") || biome.contains("jacaranda") || biome.contains("rainforest")
+                || biome.equals("woodland") || biome.equals("seasonal_forest"))
+            return new Palette(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK, Blocks.MOSSY_COBBLESTONE,
+                new String[]{"lycanitesreborn:spriggan","lycanitesreborn:chupacabra","lycanitesreborn:maug","minecraft:spider","minecraft:skeleton"}, "behemophet");
         if (biome.contains("desert") || biome.contains("badlands")) return new Palette(Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CHISELED_SANDSTONE,
             new String[]{"lycanitesreborn:aspid","lycanitesreborn:maug","lycanitesreborn:grue","minecraft:husk","minecraft:stray"}, "troll");
         if (biome.contains("snow") || biome.contains("frozen")) return new Palette(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.ICE,

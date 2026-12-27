@@ -1,0 +1,392 @@
+[
+  {
+    "file": "boss-amalgalich.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Amalgalich"
+  },
+  {
+    "file": "boss-asmodeus.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Asmodeus"
+  },
+  {
+    "file": "boss-bellkeeper.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Bellkeeper"
+  },
+  {
+    "file": "boss-briar_matron.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Briar Matron"
+  },
+  {
+    "file": "boss-flame_witness.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Flame Witness"
+  },
+  {
+    "file": "boss-hollow_regent.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Hollow Regent"
+  },
+  {
+    "file": "boss-ignibus.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Ignibus"
+  },
+  {
+    "file": "boss-kiln_lord.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Kiln Lord"
+  },
+  {
+    "file": "boss-kraken-heart.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Сердце Кракена"
+  },
+  {
+    "file": "boss-kraken.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Kraken"
+  },
+  {
+    "file": "boss-morock.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Morock"
+  },
+  {
+    "file": "boss-quetzodracl.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Quetzodracl"
+  },
+  {
+    "file": "boss-rahovart.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Rahovart"
+  },
+  {
+    "file": "boss-rime_hart.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Rime Hart"
+  },
+  {
+    "file": "boss-starless_warden.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Starless Warden"
+  },
+  {
+    "file": "boss-treant.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Treant"
+  },
+  {
+    "file": "boss-veil-guardian.png",
+    "category": "boss",
+    "label": "Босс",
+    "title": "Boss Veil Guardian"
+  },
+  {
+    "file": "dimension-01-overworld.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Обычный мир"
+  },
+  {
+    "file": "dimension-02-nether.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Нижний мир"
+  },
+  {
+    "file": "dimension-03-end.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Край"
+  },
+  {
+    "file": "dimension-04-veil.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Вуаль"
+  },
+  {
+    "file": "dimension-05-quiet-dream.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Тихий сон"
+  },
+  {
+    "file": "dimension-06-kraken-interior.png",
+    "category": "dimension",
+    "label": "Измерение",
+    "title": "Внутренний мир Кракена"
+  },
+  {
+    "file": "dungeon-abyssal-observatory.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Abyssal Observatory"
+  },
+  {
+    "file": "dungeon-ashen-court.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Ashen Court"
+  },
+  {
+    "file": "dungeon-catacomb.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Catacomb"
+  },
+  {
+    "file": "dungeon-end-observatory.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon End Observatory"
+  },
+  {
+    "file": "dungeon-frost-court.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Frost Court"
+  },
+  {
+    "file": "dungeon-jungle-house.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Jungle House"
+  },
+  {
+    "file": "dungeon-lore-outpost.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Lore Outpost"
+  },
+  {
+    "file": "dungeon-nether-reliquary.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Nether Reliquary"
+  },
+  {
+    "file": "dungeon-overworld-entrance.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Overworld Entrance"
+  },
+  {
+    "file": "dungeon-shrine.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Shrine"
+  },
+  {
+    "file": "dungeon-thorn-court.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Thorn Court"
+  },
+  {
+    "file": "dungeon-tower.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Tower"
+  },
+  {
+    "file": "dungeon-underwater-entrance.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Dungeon Underwater Entrance"
+  },
+  {
+    "file": "habitat-air-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Air 01"
+  },
+  {
+    "file": "habitat-air-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Air 02"
+  },
+  {
+    "file": "habitat-air-03.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Air 03"
+  },
+  {
+    "file": "habitat-air-04.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Air 04"
+  },
+  {
+    "file": "habitat-end-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat End 01"
+  },
+  {
+    "file": "habitat-forest-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Forest 01"
+  },
+  {
+    "file": "habitat-jungle-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Jungle 01"
+  },
+  {
+    "file": "habitat-jungle-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Jungle 02"
+  },
+  {
+    "file": "habitat-land-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Land 01"
+  },
+  {
+    "file": "habitat-land-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Land 02"
+  },
+  {
+    "file": "habitat-land-03.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Land 03"
+  },
+  {
+    "file": "habitat-land-04.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Land 04"
+  },
+  {
+    "file": "habitat-nether-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Nether 01"
+  },
+  {
+    "file": "habitat-nether-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Nether 02"
+  },
+  {
+    "file": "habitat-snow-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Snow 01"
+  },
+  {
+    "file": "habitat-snow-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Snow 02"
+  },
+  {
+    "file": "habitat-snow-03.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Snow 03"
+  },
+  {
+    "file": "habitat-snow-04.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Snow 04"
+  },
+  {
+    "file": "habitat-snow-05.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Snow 05"
+  },
+  {
+    "file": "habitat-swamp-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Swamp 01"
+  },
+  {
+    "file": "habitat-swamp-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Swamp 02"
+  },
+  {
+    "file": "habitat-water-01.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Water 01"
+  },
+  {
+    "file": "habitat-water-02.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Water 02"
+  },
+  {
+    "file": "habitat-water-03.png",
+    "category": "habitat",
+    "label": "Существо в естественной среде",
+    "title": "Habitat Water 03"
+  },
+  {
+    "file": "infernal-arena-promo.png",
+    "category": "promo",
+    "label": "Промо-арт",
+    "title": "Infernal Arena Promo"
+  },
+  {
+    "file": "kraken-storm-promo.png",
+    "category": "promo",
+    "label": "Промо-арт",
+    "title": "Kraken Storm Promo"
+  },
+  {
+    "file": "quiet-nightmare-promo.png",
+    "category": "promo",
+    "label": "Промо-арт",
+    "title": "Quiet Nightmare Promo"
+  },
+  {
+    "file": "structure-ancient-city-keep.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Structure Ancient City Keep"
+  },
+  {
+    "file": "structure-vairan-village.png",
+    "category": "dungeon",
+    "label": "Данж или структура",
+    "title": "Поселение последователей Вайрана"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/good_day",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 18
+      }
+    },
+    "frame": "challenge",
+    "title": {
+      "text": "I Stand Alone"
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.stand_alone"
+    }
+  }
+}

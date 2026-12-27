@@ -31,18 +31,57 @@ public final class KrakenTest {
         throw new AssertionError("Blocked route " + side);
     }
 
+    private static void confessions(KrakenState.Outcome first) {
+        var state = new KrakenState();
+        var player = java.util.UUID.randomUUID();
+        String key = "Inside."+player;
+        assert !state.finishAttempt(player,first,false);
+        state.data.putLong(key,42);
+        assert state.finishAttempt(player,first,false);
+        assert !state.finishAttempt(player,first,false);
+        state = KrakenState.read(state.writeNbt(new NbtCompound(),null),null);
+        for (var next : KrakenState.Outcome.values()) {
+            state.data.putLong(key,43);
+            assert !state.finishAttempt(player,next,false);
+            assert !state.data.contains(key);
+            assert state.data.getString("UnholyConfessions."+player).equals(first.name());
+        }
+        var other = java.util.UUID.randomUUID();
+        state.data.putLong("Inside."+other,45);
+        assert state.finishAttempt(other,first,false);
+        var legacy = java.util.UUID.randomUUID();
+        state.data.putLong("Inside."+legacy,46);
+        assert !state.finishAttempt(legacy,first,true);
+        var winner = java.util.UUID.randomUUID();
+        state.data.putLong("Inside."+winner,47);
+        state.data.putBoolean("Defeated",true);
+        assert !state.finishAttempt(winner,first,false);
+    }
+
     public static void main(String[] args) {
+        for (var first : KrakenState.Outcome.values()) confessions(first);
         for (int side=-1; side<=1; side++) route(side);
         assert KrakenLayout.cell(0,-2,21) == KrakenLayout.Cell.WATER;
         assert KrakenLayout.cell(0,1,21) != KrakenLayout.Cell.AIR;
-        for (int x=-22; x<=22; x++) for (int z=-9; z<=68; z++) for (int h=-5; h<=19; h++) {
-            if (!new Point(x,h,z).open(true)) continue;
-            for (int sign : new int[]{-1,1}) {
-                assert KrakenLayout.cell(x+sign,h,z) != KrakenLayout.Cell.VOID;
-                assert KrakenLayout.cell(x,h+sign,z) != KrakenLayout.Cell.VOID;
-                assert KrakenLayout.cell(x,h,z+sign) != KrakenLayout.Cell.VOID;
+        for (int x=-KrakenLayout.WIDTH; x<=KrakenLayout.WIDTH; x++) for (int z=KrakenLayout.START; z<=KrakenLayout.END; z++)
+            for (int h=KrakenLayout.LOW; h<=KrakenLayout.HIGH; h++) {
+                if (!new Point(x,h,z).open(true)) continue;
+                assert Math.abs(x) < KrakenLayout.WIDTH && z > KrakenLayout.START && z < KrakenLayout.END && h > KrakenLayout.LOW && h < KrakenLayout.HIGH;
+                boolean supported = false;
+                for (int below=h-1; below>=KrakenLayout.LOW; below--) {
+                    var solid = KrakenLayout.cell(x,below,z);
+                    if (solid != KrakenLayout.Cell.VOID && solid != KrakenLayout.Cell.AIR && solid != KrakenLayout.Cell.WATER) {
+                        supported = true;
+                        break;
+                    }
+                }
+                assert supported;
+                for (int sign : new int[]{-1,1}) {
+                    assert KrakenLayout.cell(x+sign,h,z) != KrakenLayout.Cell.VOID;
+                    assert KrakenLayout.cell(x,h+sign,z) != KrakenLayout.Cell.VOID;
+                    assert KrakenLayout.cell(x,h,z+sign) != KrakenLayout.Cell.VOID;
+                }
             }
-        }
         for (int sign : new int[]{-1, 1}) {
             assert KrakenMaw.contains(sign*54, 0, 0, sign, 0);
             assert KrakenMaw.contains(0, -2, sign*54, 0, sign);
@@ -51,6 +90,9 @@ public final class KrakenTest {
             assert !KrakenMaw.contains(sign*54, 13, 0, sign, 0);
             assert !KrakenMaw.contains(sign*76, 0, 0, sign, 0);
         }
+        assert KrakenMaw.withinVortex(15 * 15);
+        assert KrakenMaw.withinVortex(64 * 64);
+        assert !KrakenMaw.withinVortex(64 * 64 + 1);
         var state = new KrakenState();
         var id = state.data.getUuid("Identity");
         state.data.putLong("Inside.player", 123);
@@ -59,6 +101,16 @@ public final class KrakenTest {
         assert resumed.data.getUuid("Identity").equals(id);
         assert resumed.data.getLong("Inside.player") == 123;
         resumed.data.remove("Inside.player");
+        for (int floor=1; floor<=3; floor++) {
+            var guardian = java.util.UUID.randomUUID();
+            resumed.data.putUuid("DeckBoss",guardian);
+            assert !resumed.clearDeck(floor+1,guardian);
+            assert !resumed.clearDeck(floor,java.util.UUID.randomUUID());
+            assert resumed.clearDeck(floor,guardian);
+            assert !resumed.clearDeck(floor,guardian);
+            resumed = KrakenState.read(resumed.writeNbt(new NbtCompound(),null),null);
+            assert resumed.data.getInt("ClearedDecks")==floor;
+        }
         for (int i=0; i<599; i++) assert !resumed.maySubmerge(false);
         assert resumed.maySubmerge(false);
         assert !resumed.maySubmerge(true);

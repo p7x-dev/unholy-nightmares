@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lycanitesreborn:item/story/come_to_bargain"
+  }
+}

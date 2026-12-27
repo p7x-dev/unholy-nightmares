@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/one_step_closer",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "lycanitesreborn:lycanites_reborn_icon", "components": { "minecraft:custom_model_data": 24 } },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.mein_herz_in_flammen.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.mein_herz_in_flammen.description" },
+    "hidden": true,
+    "frame": "challenge"
+  }
+}

@@ -62,9 +62,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir dist
-          cp "fabric-loader/build/libs/lycanites-reborn-fabric-$VERSION.jar" dist/
-          java -version
-          python3 resourcepack/build.py "fabric-loader/build/libs/lycanites-reborn-fabric-$VERSION.jar" 128
+          cp "fabric-loader/build/libs/unholy-nightmares-you-belong-here-fabric-$VERSION.jar" dist/
+          python3 resourcepack/build.py "fabric-loader/build/libs/unholy-nightmares-you-belong-here-fabric-$VERSION.jar" 128
           cp resourcepack/Unholy-Nightmares-128x.zip dist/
           cp shaderpack/Lycanitary.zip dist/Unholy-Nightmares-Lycanitary.zip
           cd dist
@@ -107,7 +106,7 @@ jobs:
           else
             gh release create "$tag" *.jar *.zip SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes \
-              --title "Unholy Nightmares v$VERSION · Fabric 1.21.1" "${flags[@]}"
+              --title "Unholy Nightmares: You Belong Here v$VERSION · Fabric 1.21.1" "${flags[@]}"
           fi
       - name: Check CurseForge publishing secrets
         id: curseforge_config
@@ -131,7 +130,7 @@ jobs:
           files: dist/*.jar
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN || secrets.CURSEFORGE_API_KEY }}
-          name: Unholy Nightmares v${{ needs.verify.outputs.version }} · Fabric 1.21.1
+          name: "Unholy Nightmares: You Belong Here v${{ needs.verify.outputs.version }} · Fabric 1.21.1"
           version: ${{ needs.verify.outputs.version }}
           version-type: alpha
           loaders: fabric

@@ -85,7 +85,7 @@
     // SRATA: Atm. fog starts reducing above this altitude
     // CRFTM: Atm. fog continues reducing for this meters
     #ifdef OVERWORLD
-        #define atmFogSRATA ATM_FOG_ALTITUDE + 0.1
+        float atmFogSRATA = float(ATM_FOG_ALTITUDE) + 0.1;
         #if !defined DISTANT_HORIZONS && !defined VOXY
             float atmFogCRFTM = 60.0;
         #else
@@ -111,7 +111,9 @@
     #endif
 
     float GetAtmFogAltitudeFactor(float altitude) {
-        float altitudeFactor = pow2(1.0 - clamp(altitude - atmFogSRATA, 0.0, atmFogCRFTM) / atmFogCRFTM);
+        // Old Iris option files may store this slider as a normalized fraction.
+        float start = atmFogSRATA < 5.0 ? 63.1 : atmFogSRATA;
+        float altitudeFactor = pow2(1.0 - clamp(altitude - start, 0.0, atmFogCRFTM) / atmFogCRFTM);
         #ifndef LIGHTSHAFTS_ACTIVE
             altitudeFactor = mix(altitudeFactor, 1.0, rainFactor * 0.2);
         #endif
@@ -119,17 +121,17 @@
     }
 
     void DoAtmosphericFog(inout vec4 color, vec3 playerPos, float lViewPos, float VdotS) {
+        // A stale normalized value such as 0.65 otherwise makes the whole view opaque.
+        float atmFogDistance = float(ATM_FOG_DISTANCE);
+        if (atmFogDistance < 10.0) atmFogDistance = 100.0;
+
         #if !defined DISTANT_HORIZONS && !defined VOXY
             float renDisFactor = min1(192.0 / renderDistance);
-
-            #if ATM_FOG_DISTANCE != 100
-                #define ATM_FOG_DISTANCE_M 100.0 / ATM_FOG_DISTANCE;
-                renDisFactor *= ATM_FOG_DISTANCE_M;
-            #endif
+            renDisFactor *= 100.0 / atmFogDistance;
 
             float fog = 1.0 - exp(-pow(lViewPos * (0.001 - 0.0007 * rainFactor), 2.0 - rainFactor2) * lViewPos * renDisFactor);
         #else
-            float fog = 1.0 - exp2(-max0(lViewPos - 40.0) * (0.4 + 0.4 * rainFactor) / ATM_FOG_DISTANCE);
+            float fog = 1.0 - exp2(-max0(lViewPos - 40.0) * (0.4 + 0.4 * rainFactor) / atmFogDistance);
         #endif
 
         float altitudeFactorRaw = GetAtmFogAltitudeFactor(playerPos.y + cameraPosition.y);
@@ -161,7 +163,7 @@
                     #endif
                     fogFactor *= 0.5 + 0.5 * sunVisibility;
 
-                    float fogIntense = pow2(1.0 - exp(-lViewPos * fogFactor / ATM_FOG_DISTANCE));
+                    float fogIntense = pow2(1.0 - exp(-lViewPos * fogFactor / atmFogDistance));
                     fog = mix(fog, fogIntense / altitudeFactor, 0.8 * rainFactor * factor);
                 }
             #endif

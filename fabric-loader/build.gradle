@@ -3,11 +3,15 @@ plugins {
     id 'maven-publish'
 }
 
+if (project.hasProperty('veilGameTest')) {
+    layout.buildDirectory.set(file('build/veil-game-test'))
+}
+
 version = project.mod_version
 group = 'com.lycanitesreborn'
 
 base {
-    archivesName = 'lycanites-reborn-fabric'
+    archivesName = 'unholy-nightmares-you-belong-here-fabric'
 }
 
 repositories {
@@ -19,7 +23,8 @@ sourceSets.main.resources.exclude 'assets/lycanitesreborn/models/item/*_spawn_eg
 
 def creatureOutput = layout.buildDirectory.dir('generated/creatures')
 tasks.register('generateCreatures', Exec) {
-    inputs.files(fileTree('tools') { include '*.py' })
+    inputs.files(fileTree('tools') { include '*.py', 'InventoryArt.java', 'icons/*.png' })
+    environment 'JAVA_HOME', System.getProperty('java.home')
     inputs.files(fileTree('../blockbench') { include '*.bbmodel' })
     inputs.dir('../src/main/resources/common/lycanitesreborn/creatures')
     inputs.dir('../src/main/resources/assets/lycanitesreborn/modelparts/entity')
@@ -112,10 +117,13 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Gradle 9 also runs the inherited Jar action on Loom 1.8 remap tasks.
-if (GradleVersion.current() >= GradleVersion.version('9.0')) {
+// Gradle 8.14.4 and 9 also run the inherited Jar action on Loom 1.8 remap tasks.
+if (GradleVersion.current() >= GradleVersion.version('8.14.4')) {
     tasks.withType(net.fabricmc.loom.task.AbstractRemapJarTask).configureEach {
         setActions([])
+        // Loom updates an existing ZIP in place, retaining removed entries.
+        // Start each remap with a fresh generated archive.
+        doFirst { task -> delete(task.archiveFile.get().asFile) }
         doLast { task -> task.run() }
     }
 }
@@ -167,5 +175,70 @@ if (project.hasProperty('verifyCreatures')) {
 
 if (project.hasProperty('verifyKraken')) {
     loom.runs.client.vmArg '-Dlycanites.verifyKraken=true'
+    def scenario = project.findProperty('verifyKraken')
+    if (scenario in ['death', 'retreat']) {
+        loom.runs.client.vmArg "-Dlycanites.krakenScenario=$scenario"
+    }
     loom.runs.client.runDir 'run/kraken-ocean'
+}
+
+if (project.hasProperty('showcase')) {
+    loom.runs.client.vmArg '-Dunholy.showcase=true'
+    loom.runs.client.runDir 'run/showcase'
+    if (project.hasProperty('showcaseStart')) {
+        loom.runs.client.vmArg "-Dunholy.showcaseStart=${project.property('showcaseStart')}"
+    }
+}
+
+// Isolate server-only GameTest entry points and output from release artifacts.
+if (project.hasProperty('veilGameTest')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.java.destinationDirectory.set(layout.buildDirectory.dir('classes/java/main'))
+    tasks.named('compileJava') {
+        destinationDirectory.set(layout.buildDirectory.dir('classes/java/main'))
+    }
+    loom.runs.server.vmArg '-Dfabric-api.gametest'
+    loom.runs.server.runDir 'run/veil-test'
+    processResources {
+        inputs.property 'veilGameTest', true
+        doLast {
+            def metadata = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(metadata)
+            mod.entrypoints['fabric-gametest'] = ['com.lycanitesreborn.fabric.VeilGameTest']
+            metadata.text = groovy.json.JsonOutput.toJson(mod)
+            // TestServer starts from a flat preset and an empty dimension registry.
+            def preset = new File(destinationDir, 'data/minecraft/worldgen/world_preset/flat.json')
+            preset.parentFile.mkdirs()
+            def surface = [type: 'minecraft:overworld', generator: [type: 'minecraft:flat', settings: [
+                biome: 'minecraft:plains', features: false, lakes: false, structure_overrides: [],
+                layers: [[block:'minecraft:bedrock',height:1],[block:'minecraft:stone',height:3]]
+            ]]]
+            def dims = ['minecraft:overworld':surface]
+            ['veil','kraken_interior'].each { name ->
+                dims["lycanitesreborn:$name".toString()] = new groovy.json.JsonSlurper().parse(
+                    new File(destinationDir, "data/lycanitesreborn/dimension/${name}.json"))
+            }
+            preset.text = groovy.json.JsonOutput.toJson([dimensions:dims])
+        }
+    }
+    tasks.named('remapJar') { enabled = false }
+}
+
+// A previous development run can leave test bytecode in the main output.
+tasks.named('jar') {
+    exclude '**/*GameTest.class', '**/*GameTest$*.class'
+}
+
+if (project.hasProperty('verifyVeilPack')) {
+    loom.runs.client.vmArg '-Dunholy.verifyPack=true'
+    loom.runs.client.runDir 'run/veil-pack-test'
+    tasks.named('runClient') {
+        doFirst {
+            copy {
+                from '../resourcepack/Unholy-Nightmares-128x.zip'
+                into 'run/veil-pack-test/resourcepacks'
+            }
+            file('run/veil-pack-test/options.txt').text = 'version:3955\nresourcePacks:["vanilla","fabric","file/Unholy-Nightmares-128x.zip"]\n'
+        }
+    }
 }

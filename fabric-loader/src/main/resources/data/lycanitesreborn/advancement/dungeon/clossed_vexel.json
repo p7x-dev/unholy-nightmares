@@ -1,0 +1,21 @@
+{
+  "parent": "lycanitesreborn:dungeon/the_final_gates",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:closed_vessel"
+    },
+    "frame": "challenge",
+    "title": {
+      "text": "Clossed Vexel"
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.clossed_vexel"
+    }
+  }
+}

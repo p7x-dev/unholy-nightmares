@@ -2,18 +2,8 @@
   "feature": "lycanitesreborn:ancient_city_dungeon",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 1
-    },
-    {
-      "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:heightmap",
-      "heightmap": "WORLD_SURFACE_WG"
-    },
-    {
-      "type": "minecraft:biome"
+      "type": "minecraft:height_range",
+      "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -50}, "max_inclusive": {"absolute": -50}}
     }
   ]
 }

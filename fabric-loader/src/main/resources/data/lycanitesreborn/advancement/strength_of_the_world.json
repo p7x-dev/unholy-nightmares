@@ -1,0 +1,21 @@
+{
+  "parent": "lycanitesreborn:unholy_nightmares",
+  "criteria": {
+    "arrived": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon"
+    },
+    "title": {
+      "translate": "advancement.lycanitesreborn.strength"
+    },
+    "description": {
+      "translate": "advancement.lycanitesreborn.strength.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  }
+}

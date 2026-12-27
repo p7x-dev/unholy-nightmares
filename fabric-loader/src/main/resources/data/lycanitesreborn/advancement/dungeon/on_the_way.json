@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/one_step_closer",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 10
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "on the way.."
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.on_the_way"
+    }
+  }
+}

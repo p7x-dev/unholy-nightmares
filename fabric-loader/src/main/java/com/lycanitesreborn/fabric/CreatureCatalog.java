@@ -25,6 +25,8 @@ import java.util.Map;
 
 final class CreatureCatalog {
     record Species(String name, String model, boolean custom, String motion, boolean passive,
+                   String[] groups, String[] dimensionIds, String dimensionListType,
+                   String[] biomeTags, String[] biomeIds,
                    float width, float height, double health, double armor, double speed,
                    double damage, int shell, int spots) {}
 
@@ -36,6 +38,10 @@ final class CreatureCatalog {
             for (Species spec : new Gson().fromJson(reader, Species[].class)) {
                 if (spec.name.equals("void_morock") || spec.name.equals("lava_jengu") || spec.name.equals("void_vapula")) {
                     register(spec, SpawnGroup.MONSTER, Airborne::new);
+                    continue;
+                }
+                if (spec.name.equals("sporebell")) {
+                    Sporebell.register(register(spec, SpawnGroup.CREATURE, Sporebell::new));
                     continue;
                 }
                 if (spec.name.equals("void_aegis")) {
@@ -94,7 +100,7 @@ final class CreatureCatalog {
         return type;
     }
 
-    private static class Ground extends PathAwareEntity {
+    static class Ground extends PathAwareEntity {
         Ground(EntityType<? extends Ground> type, World world) { super(type, world); }
 
         @Override

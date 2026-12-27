@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/when_your_nightmare",
+  "criteria": {"earned": {"trigger": "minecraft:impossible"}},
+  "display": {
+    "icon": {"id": "lycanitesreborn:black_book"},
+    "frame": "task",
+    "title": {"translate": "dream.lycanitesreborn.achievement.awake"},
+    "description": {"translate": "dream.lycanitesreborn.advancement.awake"},
+    "hidden": true
+  }
+}

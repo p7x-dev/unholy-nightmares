@@ -5,13 +5,20 @@
 #define LYCA_KRAKEN_DREAD 0.74 // [0.25 0.45 0.62 0.74 0.88] Kraken interior dread
 #define LYCA_WATER_DEPTH 0.56 // [0.20 0.38 0.56 0.72 0.88] Deeper underwater tint
 #define LYCA_VIGNETTE 0.24 // [0.06 0.14 0.24 0.34 0.46] Darken screen edges
+#define LYCA_REALM_EFFECTS 0.72 // [0.0 0.35 0.55 0.72 0.9 1.0] Strength of boss-realm distortion, haze and motes
 
 void LycaApplyWorldGrade(inout vec3 color, vec2 uv) {
     float eyeLight = float(max(eyeBrightness.x, eyeBrightness.y)) / 240.0;
     float cave = 1.0 - smoothstep(0.035, 0.46, eyeLight);
     float farHaze = smoothstep(0.90, 0.998, texture2D(depthtex0, uv).r);
-    color *= 1.0 - cave * LYCA_CAVE_DARKNESS * LYCA_ATMOSPHERE;
-    color = mix(color, color * vec3(0.68, 0.78, 1.08), cave * 0.28 * LYCA_ATMOSPHERE);
+    float caveGrade = LYCA_ATMOSPHERE;
+#ifdef LYCA_KRAKEN
+    // Keep the Kraken interior eerie, but do not stack the full cave-darkening pass on it.
+    caveGrade *= 0.24;
+#endif
+    color *= 1.0 - cave * LYCA_CAVE_DARKNESS * caveGrade * 0.55;
+    color = mix(color, color * vec3(0.68, 0.78, 1.08), cave * 0.28 * caveGrade);
+    color += cave * LYCA_ATMOSPHERE * vec3(0.050, 0.058, 0.075);
 
 #ifdef LYCA_END
     float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
@@ -27,8 +34,8 @@ void LycaApplyWorldGrade(inout vec3 color, vec2 uv) {
 
 #ifdef LYCA_KRAKEN
     float pulse = 0.5 + 0.5 * sin(frameTimeCounter * 1.35);
-    color = mix(color, color * vec3(0.56, 0.79, 0.90), LYCA_KRAKEN_DREAD * 0.46 * LYCA_ATMOSPHERE);
-    color = mix(color, color * vec3(1.15, 0.48, 0.43), LYCA_KRAKEN_DREAD * (0.10 + pulse * 0.09) * LYCA_ATMOSPHERE);
+    color = mix(color, color * vec3(0.70, 0.86, 0.98), LYCA_KRAKEN_DREAD * 0.30 * LYCA_ATMOSPHERE);
+    color = mix(color, color * vec3(1.06, 0.68, 0.64), LYCA_KRAKEN_DREAD * (0.06 + pulse * 0.05) * LYCA_ATMOSPHERE);
 #endif
 
     if (isEyeInWater == 1) {
@@ -38,5 +45,76 @@ void LycaApplyWorldGrade(inout vec3 color, vec2 uv) {
 
     vec2 aspectUv = (uv - 0.5) * vec2(viewWidth / max(viewHeight, 1.0), 1.0);
     float edge = smoothstep(0.15, 0.78, length(aspectUv));
-    color *= 1.0 - edge * LYCA_VIGNETTE * LYCA_ATMOSPHERE;
+    color *= 1.0 - edge * LYCA_VIGNETTE * LYCA_ATMOSPHERE * (1.0 - cave * 0.55);
+#ifdef LYCA_KRAKEN
+    color = max(color, vec3(0.075, 0.085, 0.105));
+#endif
+}
+
+float LycaHash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Sparse drifting motes are rendered in the final pass: no particle entities,
+// world scans, or extra geometry are needed, and the effect stays client-side.
+float LycaMotes(vec2 uv, float time, float density, float speed, float size) {
+    vec2 grid = vec2(58.0, 34.0);
+    vec2 p = uv * grid;
+    vec2 cell = floor(p);
+    float visibility = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            vec2 id = cell + vec2(float(x), float(y));
+            float seed = LycaHash(id);
+            vec2 center = id + vec2(LycaHash(id + 13.7), LycaHash(id + 51.9));
+            center.x += sin(time * (0.25 + seed * 0.55) + seed * 20.0) * 0.18;
+            center.y -= time * speed;
+            vec2 delta = (p - center) * vec2(1.0, 1.65);
+            float radius = size * (0.55 + seed * 0.7);
+            float mote = 1.0 - smoothstep(radius * 0.25, radius, length(delta));
+            float alive = step(1.0 - density, seed);
+            float twinkle = 0.55 + 0.45 * sin(time * (1.0 + seed * 2.0) + seed * 44.0);
+            visibility = max(visibility, mote * alive * twinkle);
+        }
+    }
+    return visibility;
+}
+
+void LycaApplyRealmAtmosphere(inout vec3 color, vec2 uv) {
+    float time = frameTimeCounter;
+    vec2 centered = uv - 0.5;
+    float radius = length(centered);
+    float edge = smoothstep(0.18, 0.76, radius);
+#ifdef LYCA_NETHER
+    float heat = sin(uv.y * 19.0 + time * 0.72 + sin(uv.x * 8.0 + time * 0.3));
+    float ash = LycaMotes(uv, time, 0.24, 0.20, 0.13);
+    color *= 1.0 + heat * 0.025 * LYCA_REALM_EFFECTS;
+    color = mix(color, vec3(0.24, 0.045, 0.025), edge * 0.12 * LYCA_REALM_EFFECTS);
+    color += vec3(1.0, 0.25, 0.055) * ash * 0.30 * LYCA_REALM_EFFECTS;
+#endif
+#ifdef LYCA_END
+    float starDust = LycaMotes(uv, time, 0.20, 0.055, 0.095);
+    float fold = sin(radius * 32.0 - time * 0.55) * 0.5 + 0.5;
+    color = mix(color, color * vec3(0.62, 0.69, 1.18), edge * 0.18 * LYCA_REALM_EFFECTS);
+    color += vec3(0.30, 0.48, 1.0) * starDust * (0.18 + fold * 0.14) * LYCA_REALM_EFFECTS;
+#endif
+#ifdef LYCA_KRAKEN
+    float current = sin(radius * 25.0 - time * 0.9 + sin(atan(centered.y, centered.x) * 3.0) * 1.8);
+    float silt = LycaMotes(uv, time, 0.27, 0.11, 0.12);
+    color *= 1.0 + current * 0.025 * LYCA_REALM_EFFECTS;
+    color = mix(color, vec3(0.018, 0.09, 0.14), edge * 0.19 * LYCA_REALM_EFFECTS);
+    color += vec3(0.24, 0.72, 0.86) * silt * 0.19 * LYCA_REALM_EFFECTS;
+#endif
+#ifdef LYCA_VEIL
+    float veil = sin(uv.y * 12.0 + time * 0.18 + sin(uv.x * 7.0 - time * 0.12));
+    float spores = LycaMotes(uv, time, 0.18, 0.09, 0.11);
+    color = mix(color, vec3(0.035, 0.012, 0.065), edge * 0.22 * LYCA_REALM_EFFECTS);
+    color += vec3(0.24, 0.055, 0.42) * (0.5 + 0.5 * veil) * 0.035 * LYCA_REALM_EFFECTS;
+    color += vec3(0.48, 0.20, 0.78) * spores * 0.20 * LYCA_REALM_EFFECTS;
+#endif
+#ifdef LYCA_DREAM
+    float dreamMist = sin(uv.y * 8.0 + time * 0.08 + sin(uv.x * 5.0) * 1.2);
+    color = mix(color, vec3(0.008, 0.006, 0.018), 0.28 * LYCA_REALM_EFFECTS);
+    color += vec3(0.07, 0.035, 0.12) * (0.5 + dreamMist * 0.5) * 0.055 * LYCA_REALM_EFFECTS;
+#endif
 }

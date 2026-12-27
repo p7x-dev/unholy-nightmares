@@ -1,0 +1,12 @@
+{
+  "parent": "lycanitesreborn:unholy_nightmares",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:compass" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.coming_home.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.coming_home.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  }
+}

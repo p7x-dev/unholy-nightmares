@@ -26,7 +26,7 @@ final class DarkHealer {
 
     static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            var file = FabricLoader.getInstance().getConfigDir().resolve("lycanites-reborn/dark_healer.json");
+            var file = ModConfigPaths.file("dark_healer.json");
             try {
                 HealerWorld.get(server).chancePercent = HealerConfig.load(file);
             } catch (IOException | RuntimeException error) {
@@ -94,6 +94,7 @@ final class DarkHealer {
         player.teleport(world, refuge.getX()+.5, refuge.getY(), refuge.getZ()+.5, player.getYaw(), 0);
         player.fallDistance = 0;
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 1200));
+        KrakenEncounter.grant(player,"secret_healer");
         player.sendMessage(Text.translatable("kraken.lycanitesreborn.rescue"), true);
     }
 
@@ -125,6 +126,7 @@ final class DarkHealer {
         var server = world.getServer();
         if (aid == HealerMind.Aid.LEAVE) {
             state.departed = true;
+            KrakenEncounter.grant(p,"gift_of_guilt");
             var departure = server.getAdvancementLoader().get(DEPARTURE);
             if (departure != null) p.getAdvancementTracker().grantCriterion(departure, "departure");
             server.getPlayerManager().broadcast(Text.translatable("dark_healer.lycanitesreborn.left"), true);

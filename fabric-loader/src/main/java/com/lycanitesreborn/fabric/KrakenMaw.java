@@ -7,6 +7,12 @@ final class KrakenMaw {
     static final int SUBMERGED = 8; // Offset from the waterline to the base of the central hitbox.
     static final int EMERGE_TICKS = 100;
 
+    static final int PULL_RADIUS = 64;
+
+    static boolean withinVortex(double squaredDistance) {
+        return squaredDistance <= PULL_RADIUS * PULL_RADIUS;
+    }
+
     static boolean contains(double x, double y, double z, int forwardX, int forwardZ) {
         double depth = x * forwardX + z * forwardZ - OFFSET;
         double side = x * forwardZ - z * forwardX;

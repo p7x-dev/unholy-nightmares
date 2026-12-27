@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/come_to_bargain",
+  "criteria": {"earned": {"trigger": "minecraft:impossible"}},
+  "display": {
+    "icon": {"id": "lycanitesreborn:black_book"},
+    "frame": "challenge",
+    "title": {"translate": "trial.lycanitesreborn.title.youve_come_to_bargain"},
+    "description": {"translate": "trial.lycanitesreborn.desc.youve_come_to_bargain"},
+    "hidden": true
+  }
+}

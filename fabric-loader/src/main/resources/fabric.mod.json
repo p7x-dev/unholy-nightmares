@@ -2,15 +2,17 @@
   "schemaVersion": 1,
   "id": "lycanitesreborn",
   "version": "${version}",
-  "name": "Lycanites Reborn",
-  "description": "Lycanites Reborn for Minecraft 1.21.1 on Fabric",
-  "authors": ["Lycanite", "Lycanites Reborn contributors"],
+  "name": "Unholy Nightmares: You Belong Here",
+  "icon": "assets/lycanitesreborn/icon.png",
+  "description": "Unholy Nightmares for Minecraft 1.21.1 on Fabric",
+  "authors": ["Lycanite", "Unholy Nightmares contributors"],
   "license": "Lycanites Mob Public License 1.0.0",
   "environment": "*",
   "entrypoints": {
     "main": ["com.lycanitesreborn.fabric.LycanitesFabric"],
     "client": ["com.lycanitesreborn.fabric.LycanitesFabricClient"]
   },
+  "mixins": ["unholy.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "~1.21.1",

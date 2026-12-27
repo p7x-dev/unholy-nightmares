@@ -1,0 +1,12 @@
+{
+  "type": "lycanitesreborn:quiet_dream",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "lycanitesreborn:quiet_dream",
+      "features": false,
+      "lakes": false,
+      "layers": []
+    }
+  }
+}

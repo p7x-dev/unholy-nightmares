@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/golgotha",
+  "criteria": {"earned": {"trigger": "minecraft:impossible"}},
+  "display": {
+    "icon": {"id": "lycanitesreborn:black_book"},
+    "frame": "challenge",
+    "title": {"translate": "story.lycanitesreborn.sun_goes_down.title"},
+    "description": {"translate": "story.lycanitesreborn.sun_goes_down.description"},
+    "hidden": true
+  }
+}

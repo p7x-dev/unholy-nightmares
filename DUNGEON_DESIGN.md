@@ -1,4 +1,4 @@
-# Данжи Lycanites Reborn
+# Данжи Unholy Nightmares
 
 ## Общее настроение
 

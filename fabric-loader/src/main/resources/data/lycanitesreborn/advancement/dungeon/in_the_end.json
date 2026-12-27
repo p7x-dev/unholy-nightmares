@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/come_to_bargain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 18
+      }
+    },
+    "frame": "challenge",
+    "title": {
+      "text": "In the End"
+    },
+    "description": {
+      "translate": "trial.lycanitesreborn.desc.in_the_end"
+    }
+  }
+}

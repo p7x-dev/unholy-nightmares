@@ -1,0 +1,10 @@
+{
+  "parent": "lycanitesreborn:unholy_nightmares",
+  "criteria": { "earned": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:echo_shard" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.do_you_hear_this_calling.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.do_you_hear_this_calling.description" },
+    "frame": "challenge", "announce_to_chat": false
+  }
+}

@@ -17,6 +17,8 @@ final class WildModel<T extends MobEntity> extends EntityModel<T> {
     private final String movement;
     private final int height;
     private final Vector3f sample = new Vector3f();
+    private final org.joml.Quaternionf rotation = new org.joml.Quaternionf();
+    private static final float DEGREES = (float)(Math.PI/180);
     private float scale, seconds, lift, bank;
     private String clip;
     private float orbScale, tendrilThrust;
@@ -36,6 +38,12 @@ final class WildModel<T extends MobEntity> extends EntityModel<T> {
         scale = mob.getHeight() / height;
         lift = bank = 0;
         tendrilThrust = model.equals("naxiris_reborn") ? NaxirisFlight.thrust(mob, age) : 0;
+        var cutscene=StoryCutsceneCamera.animationFor(mob.getId(),mesh.durations);
+        if(cutscene!=null) {
+            clip=cutscene.clip();
+            seconds=cutscene.seconds();
+            return;
+        }
         if (legacy && mesh.durations.isEmpty()) {
             travelPose(stride, speed, age);
             pose.update(stride, speed, age, yaw, pitch, handSwingProgress, movement);
@@ -142,6 +150,13 @@ final class WildModel<T extends MobEntity> extends EntityModel<T> {
         matrices.pop();
     }
 
+    void renderProjection(MatrixStack matrices, VertexConsumer out, String animation, float time, int light, int tint) {
+        if (mesh == null) mesh = new WildMesh(model, legacy);
+        clip = animation;
+        seconds = time % mesh.durations.get(clip);
+        draw(mesh.root, matrices, out, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, tint);
+    }
+
     private void draw(WildMesh.Bone bone, MatrixStack matrices, VertexConsumer out, int light, int overlay, int color) {
         boolean orb = bone.name().equals("CinderOrb");
         if (orb && orbScale == 0) return;
@@ -157,9 +172,8 @@ final class WildModel<T extends MobEntity> extends EntityModel<T> {
                 switch (track.channel()) {
                     case "position" -> matrices.translate(sample.x, sample.y, sample.z);
                     case "rotation" -> {
-                        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(sample.z));
-                        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(sample.y));
-                        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(sample.x));
+                        if (sample.x!=0 || sample.y!=0 || sample.z!=0)
+                            matrices.multiply(rotation.rotationZYX(sample.z*DEGREES,sample.y*DEGREES,sample.x*DEGREES));
                     }
                     case "scale" -> matrices.scale(sample.x, sample.y, sample.z);
                 }
@@ -169,8 +183,8 @@ final class WildModel<T extends MobEntity> extends EntityModel<T> {
             // Layer a slow, visible current-like wave over the authored motion. The phase
             // varies by segment so neighboring tentacle sections do not swing in sync.
             float phase = animationTime * .105f + (bone.name().hashCode() & 255) * .035f;
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.sin(phase) * 5.5f));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(phase * .73f + 1.2f) * 4.5f));
+            matrices.multiply(rotation.rotationXYZ(MathHelper.sin(phase)*5.5f*DEGREES,0,
+                MathHelper.sin(phase*.73f+1.2f)*4.5f*DEGREES));
         }
         if (tendrilThrust > 0 && "fly".equals(clip) && bone.name().startsWith("Tendril_")) {
             int side = bone.name().startsWith("Tendril_-") ? -1 : 1;

@@ -1,0 +1,24 @@
+{
+  "parent": "lycanitesreborn:dungeon/golgotha",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon",
+      "components": {
+        "minecraft:custom_model_data": 12
+      }
+    },
+    "frame": "goal",
+    "title": {
+      "text": "The Price of an Hour"
+    },
+    "description": {
+      "translate": "trial.lycanitesreborn.desc.come_to_bargain"
+    }
+  }
+}

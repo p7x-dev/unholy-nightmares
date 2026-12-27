@@ -1,0 +1,15 @@
+{
+  "parent": "lycanitesreborn:dungeon/come_to_bargain",
+  "display": {
+    "icon": { "id": "minecraft:iron_sword" },
+    "title": { "translate": "advancement.lycanitesreborn.dungeon.this_means_war.title" },
+    "description": { "translate": "advancement.lycanitesreborn.dungeon.this_means_war.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": { "trigger": "minecraft:impossible" }
+  }
+}

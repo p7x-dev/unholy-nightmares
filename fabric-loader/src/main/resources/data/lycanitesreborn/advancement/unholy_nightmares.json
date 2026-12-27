@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "arrived": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "lycanitesreborn:lycanites_reborn_icon"
+    },
+    "title": {
+      "translate": "advancement.lycanitesreborn.tab"
+    },
+    "description": {
+      "translate": "advancement.lycanitesreborn.tab.desc"
+    },
+    "background": "minecraft:textures/block/deepslate.png",
+    "announce_to_chat": false
+  }
+}

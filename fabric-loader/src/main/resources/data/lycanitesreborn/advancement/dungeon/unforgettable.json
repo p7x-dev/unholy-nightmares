@@ -1,0 +1,21 @@
+{
+  "parent": "lycanitesreborn:dungeon/in_the_end",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "hidden": true,
+    "icon": {
+      "id": "lycanitesreborn:black_book"
+    },
+    "frame": "challenge",
+    "title": {
+      "text": "Unforgettable"
+    },
+    "description": {
+      "translate": "story.lycanitesreborn.unforgettable"
+    }
+  }
+}

@@ -42,30 +42,36 @@ final class VillageOutposts extends Feature<DefaultFeatureConfig> {
             if (!world.isValidForSetBlock(check) || !world.getBlockState(check.down()).isSolidBlock(world, check.down())) return false;
         }
         Block ground = world.getBlockState(origin.down()).getBlock();
-        if (ground != Blocks.GRASS_BLOCK && ground != Blocks.DIRT && ground != Blocks.COARSE_DIRT
-                && ground != Blocks.PODZOL && ground != Blocks.GRAVEL && ground != Blocks.DIRT_PATH) return false;
+        String biome = world.getBiome(origin).getKey().map(key -> key.getValue().getPath()).orElse("");
+        var groundId = Registries.BLOCK.getId(ground);
+        boolean naturalGround = ground == Blocks.GRASS_BLOCK || ground == Blocks.DIRT || ground == Blocks.COARSE_DIRT
+                || ground == Blocks.PODZOL || ground == Blocks.GRAVEL || ground == Blocks.DIRT_PATH;
+        if (!naturalGround && !(ModIntegrations.isBiomesOPlentyLoaded()
+                && groundId.getNamespace().equals("biomesoplenty")
+                && (groundId.getPath().contains("grass") || groundId.getPath().contains("dirt")))) return false;
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = 0; y <= 4; y++) {
             BlockPos pos = origin.add(x, y, z);
             if (!world.isValidForSetBlock(pos)) return false;
             if (y > 0 && !world.getBlockState(pos).isAir() && !world.getBlockState(pos).isReplaceable()) return false;
         }
-        build(world, origin, context.getRandom().nextLong());
+        build(world, origin, context.getRandom().nextLong(),
+            ModIntegrations.outpostPlanks(biome), ModIntegrations.outpostLog(biome));
         return true;
     }
 
-    private static void build(StructureWorldAccess world, BlockPos origin, long seed) {
+    private static void build(StructureWorldAccess world, BlockPos origin, long seed, Block planks, Block logs) {
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
             world.setBlockState(origin.add(x, 0, z), Blocks.COBBLESTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
         for (int x : new int[] {-2, 2}) for (int z : new int[] {-2, 2}) for (int y = 1; y <= 3; y++)
-            world.setBlockState(origin.add(x, y, z), Blocks.SPRUCE_LOG.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(origin.add(x, y, z), logs.getDefaultState(), Block.NOTIFY_LISTENERS);
         for (int x = -1; x <= 1; x++) {
-            world.setBlockState(origin.add(x, 1, -2), Blocks.SPRUCE_PLANKS.getDefaultState(), Block.NOTIFY_LISTENERS);
-            world.setBlockState(origin.add(x, 2, -2), Blocks.SPRUCE_PLANKS.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(origin.add(x, 1, -2), planks.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(origin.add(x, 2, -2), planks.getDefaultState(), Block.NOTIFY_LISTENERS);
         }
         for (int z : new int[] {-1, 0, 1}) for (int side : new int[] {-2, 2})
-            world.setBlockState(origin.add(side, 2, z), Blocks.SPRUCE_PLANKS.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(origin.add(side, 2, z), planks.getDefaultState(), Block.NOTIFY_LISTENERS);
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
-            world.setBlockState(origin.add(x, 4, z), Blocks.SPRUCE_PLANKS.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(origin.add(x, 4, z), planks.getDefaultState(), Block.NOTIFY_LISTENERS);
         world.setBlockState(origin.add(-1, 3, 0), Blocks.LANTERN.getDefaultState(), Block.NOTIFY_LISTENERS);
         world.setBlockState(origin.add(1, 1, 1), Blocks.CRAFTING_TABLE.getDefaultState(), Block.NOTIFY_LISTENERS);
         BlockPos chest = origin.add(0, 1, -1);

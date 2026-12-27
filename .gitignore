@@ -32,3 +32,6 @@ forge*changelog.txt
 # logs
 logs/
 __pycache__/
+
+# Generated release artifact; CI rebuilds this from the verified Fabric JAR.
+resourcepack/Unholy-Nightmares-128x.zip

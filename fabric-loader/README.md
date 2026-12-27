@@ -1,4 +1,4 @@
-# Lycanites Reborn Fabric 1.21.1
+# Unholy Nightmares Fabric 1.21.1
 
 Build from this directory with Java 21, Gradle 9.6.0 and Python 3.10+ on PATH.
 Run `gradle build` then `python3 src/test/verify_wild.py` to check the packaged
@@ -30,7 +30,7 @@ palette images (the second is full-bright), and numeric position, rotation
 and scale tracks. It interpolates keys linearly. Mesh origins may differ from
 the parent bone. Bake any static rotations into vertices before export.
 
-For a visual check, open a creative world, search for Lycanites Reborn and
+For a visual check, open a creative world, search for Unholy Nightmares and
 place a Silex in water. Watch the fin rays during swimming and the tail while
 stationary. Spawn a Spriggan and Grue on land. Check for independent root and
 finger motion, then switch to survival and hit each mob to trigger retaliation.
@@ -38,7 +38,7 @@ The tab should show 178 entries including 131 spawn eggs and 40 foods.
 
 ### Dark Healer
 
-The server creates `config/lycanites-reborn/dark_healer.json` on first world start.
+The server creates `config/unholy-nightmares/dark_healer.json` on first world start.
 Set `chancePercent` to an integer from 0 to 100 and restart the server or reopen
 the single-player world. The default is 100. Invalid configuration logs an error
 and falls back to 100. A failed roll delays another attempt for that player by
@@ -68,4 +68,6 @@ The `mod_version` property in `fabric-loader/gradle.properties` selects the rele
 
 ## Kraken client check
 
-Run `gradle -p fabric-loader test runClient -PverifyKraken` with a graphical display. The client creates a separate Creative ocean save under `fabric-loader/run/kraken-ocean`, places the encounter, teleports through the mouth, retreats, returns and defeats the Heart with scripted damage. It checks four advancements and saves screenshots under `screenshots` in that run directory. The client closes after success. This check bypasses natural spawning and does not measure Survival difficulty.
+Run `gradle -p fabric-loader test runClient -PverifyKraken` with a graphical display. The client creates a separate Creative ocean save under `fabric-loader/run/kraken-ocean`, places the encounter, enters through the mouth and walks down all three stairways using client movement input with flight disabled. It uses scripted damage against the three guardians and the Heart and checks each reward and landing. It checks that Unholy Confessions stays locked at entry and after victory and saves screenshots under `screenshots` in that run directory. The client closes after success. This check bypasses natural spawning and does not measure Survival difficulty.
+
+Use `-PverifyKraken=retreat` or `-PverifyKraken=death` to test one failure in a separate disposable save. Neither scenario resets advancement progress. KrakenTest checks both orders, repeat failures, independent players, legacy progress and persistence without opening Minecraft.

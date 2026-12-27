@@ -1,0 +1,11 @@
+{
+  "parent": "lycanitesreborn:dungeon/i_awake_because_of_you",
+  "criteria": {"earned": {"trigger": "minecraft:impossible"}},
+  "display": {
+    "icon": {"id": "lycanitesreborn:black_book"},
+    "frame": "challenge",
+    "title": {"translate": "dream.lycanitesreborn.achievement.long_absence"},
+    "description": {"translate": "dream.lycanitesreborn.advancement.long_absence"},
+    "hidden": true
+  }
+}

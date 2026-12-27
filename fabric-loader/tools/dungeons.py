@@ -1,6 +1,6 @@
 """Generate encounter hooks for the Fabric data pack, independent of worldgen."""
 
-UNDERWATER_DUNGEONS = {"observatory", "kraken"}
+
 
 # ID, soundtrack, dimension, icon, English and Russian display names.
 ENCOUNTERS = [
@@ -9,7 +9,7 @@ ENCOUNTERS = [
     ("sanctuary", "the_witchery", "overworld", "lily_pad", "Marsh Sanctuary", "Болотное святилище"),
     ("foundry", "the_misery", "the_nether", "magma_cream", "Ash Foundry", "Пепельная кузница"),
     ("citadel", "nightfall", "the_end", "ender_eye", "Dusk Citadel", "Сумеречная цитадель"),
-    ("ancient_city", "sanity_distortion", "overworld", "sculk_catalyst", "Sculk Below", "Скалк внизу"),
+    ("ancient_city", "sanity_distortion", "overworld", "sculk_catalyst", "Castle of Echoes", "Замок эха"),
     ("kraken", "waterfall", "overworld", "heart_of_the_sea", "Kraken's Maw", "Пасть Кракена"),
 ]
 
@@ -49,19 +49,19 @@ def generate_dungeons(output, translations, write):
     manual = {"earned": {"trigger": "minecraft:impossible"}}
     write(data / "advancement/dungeon/root.json", {"display": root, "criteria": manual})
     diver = display("holy_diver", "nautilus_shell", "Holy Diver", "Holy Diver",
-                    "Enter an underwater dungeon or the Kraken",
-                    "Посети подводный данж или попади внутрь Кракена")
+                    "Enter the Kraken",
+                    "Попади внутрь Кракена")
+    diver["icon"] = {'id': 'lycanitesreborn:lycanites_reborn_icon', 'components': {'minecraft:custom_model_data': 8}}
     write(data / "advancement/dungeon/holy_diver.json",
-          {"parent": "lycanitesreborn:dungeon/root", "display": diver, "criteria": manual})
+          {"parent": "lycanitesreborn:dungeon/flaying_whales", "display": diver, "criteria": manual})
     enter = "advancement grant @s only lycanitesreborn:dungeon/root"
-    dive = "advancement grant @s only lycanitesreborn:dungeon/holy_diver"
     sound("dungeon.victory", "dungeon_victory")
     function("victory", "function lycanitesreborn:dungeon/stop", play("dungeon.victory"))
     for key, track, dimension, icon, en, ru in ENCOUNTERS:
         event = "dungeon." + key
         sound(event, "dungeon/" + track)
         function("enter_" + key, "function lycanitesreborn:dungeon/stop",
-                 enter, *([dive] if key in UNDERWATER_DUNGEONS else []), play(event))
+                 enter, play(event))
         panel = display(key, icon, en, ru, f"Defeat the boss of the {en}", f"Победи босса данжа «{ru}»")
         panel.update(frame="challenge", hidden=True)
         parent = "lycanitesreborn:dungeon/root"
@@ -86,4 +86,14 @@ def generate_dungeons(output, translations, write):
                  "advancement grant @s only lycanitesreborn:dungeon/root",
                  f"advancement grant @s only lycanitesreborn:dungeon/{key}", "function lycanitesreborn:dungeon/victory")
     function("stop", *(f"stopsound @s music lycanitesreborn:{event}" for event in sounds))
+    sound("boss.bellkeeper", "dungeon/sanity_distortion")
+    panel = display("golgotha","bell","Golgotha","Golgotha","The last toll opens the palace road.",
+                    "С последним ударом колокола открылся путь во дворец.")
+    panel.update(frame="challenge", hidden=True)
+    panel["icon"] = {'id': 'lycanitesreborn:lycanites_reborn_icon', 'components': {'minecraft:custom_model_data': 9}}
+    write(data / "advancement/dungeon/golgotha.json", {"parent":"lycanitesreborn:dungeon/one_step_closer",
+          "display":panel,"criteria":manual})
+    write(data / "loot_table/bosses/bellkeeper.json", {"type":"minecraft:entity","pools":[
+        {"rolls":1,"entries":[{"type":"minecraft:item","name":item}]} for item in
+        ("lycanitesreborn:nightmare_alloy_ingot","lycanitesreborn:oblivion_crystal","minecraft:bell")]})
     write(output / "dungeon-sounds.json", sounds)

@@ -11,6 +11,31 @@ final class KrakenState extends PersistentState {
     private static final Type<KrakenState> TYPE = new Type<>(KrakenState::new, KrakenState::read, null);
     final NbtCompound data;
     int unattendedTicks;
+    int missingBossTicks;
+
+    enum Outcome { DEATH, RETREAT }
+
+    // One shared criterion for either outcome, independent for each player.
+    // Older saves may already have the vanilla advancement but no marker.
+    boolean finishAttempt(UUID player, Outcome outcome, boolean alreadyEarned) {
+        String attempt = "Inside."+player;
+        if (data.getBoolean("Defeated") || !data.contains(attempt)) return false;
+        data.remove(attempt);
+        markDirty();
+        String key = "UnholyConfessions."+player;
+        if (data.contains(key)) return false;
+        data.putString(key, alreadyEarned ? "LEGACY" : outcome.name());
+        return !alreadyEarned;
+    }
+
+    boolean clearDeck(int floor, UUID boss) {
+        if (floor < 1 || floor > 3 || floor != data.getInt("ClearedDecks")+1
+                || !data.containsUuid("DeckBoss") || !boss.equals(data.getUuid("DeckBoss"))) return false;
+        data.remove("DeckBoss");
+        data.putInt("ClearedDecks",floor);
+        markDirty();
+        return true;
+    }
 
     boolean maySubmerge(boolean nearby) {
         if (nearby || data.getBoolean("Defeated") || data.getKeys().stream().anyMatch(k -> k.startsWith("Inside."))) {

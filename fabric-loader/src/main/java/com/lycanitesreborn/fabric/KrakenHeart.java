@@ -39,6 +39,14 @@ final class KrakenHeart extends PathAwareEntity {
     @Override public void tick() {
         super.tick();
         if (!(getWorld() instanceof ServerWorld world) || !isAlive()) return;
+        // The altar chamber has a hand-built floor at Y=60. Older saved layouts
+        // and knockback can still let the heart fall through; keep the fight and
+        // its drops inside the chamber instead of letting them disappear below it.
+        if (getY() < 61.0) {
+            refreshPositionAndAngles(.5,61.0,50.5,getYaw(),0);
+            setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+            fallDistance=0;
+        }
         var data = KrakenState.get(world.getServer()).data;
         if (world.getRegistryKey() != KrakenEncounter.INSIDE || !data.containsUuid("Heart")
                 || !getUuid().equals(data.getUuid("Heart")) || data.getBoolean("Defeated")) {
@@ -74,6 +82,10 @@ final class KrakenHeart extends PathAwareEntity {
     }
 
     @Override public void onDeath(DamageSource source) {
+        if (getY() < 61.0) {
+            refreshPositionAndAngles(.5,61.0,50.5,getYaw(),0);
+            setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+        }
         super.onDeath(source);
         if (getWorld() instanceof ServerWorld world) KrakenEncounter.victory(world, this, source);
     }

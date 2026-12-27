@@ -2,6 +2,7 @@
 
 # Each row is a five-bit relief, read from top to bottom.
 MARKS = {
+    'mushroom': (14, 31, 31, 4, 14),
     'eye': (0, 14, 21, 14, 0),
     'fang': (31, 17, 17, 10, 0),
     'gem': (4, 10, 17, 10, 4),
@@ -25,6 +26,7 @@ MARKS = {
     'moon': (14, 24, 16, 24, 14),
 }
 SPECIES = {
+    'mushroom': 'sporebell',
     'eye': 'argus abaia pixen geist malwrath grell eyewig remobra lycosa',
     'fang': 'grue abtu gnekk ghoul vorach thresher chupacabra darkling morock trite',
     'gem': 'vapula silex clink asmodeus calpod zoataur',

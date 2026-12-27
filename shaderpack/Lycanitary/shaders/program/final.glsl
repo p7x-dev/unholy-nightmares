@@ -161,6 +161,7 @@ void main() {
     float dither = texture2DLod(noisetex, texCoord * view / 128.0, 0.0).b;
     color += vec3((dither - 0.25) / 128.0);
     LycaApplyWorldGrade(color, texCoordM);
+    LycaApplyRealmAtmosphere(color, texCoordM);
 
     /* DRAWBUFFERS:0 */
     gl_FragData[0] = vec4(color, 1.0);
